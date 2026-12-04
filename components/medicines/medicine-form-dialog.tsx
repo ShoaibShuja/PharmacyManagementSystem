@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { LoaderCircle } from "lucide-react";
+import { LoaderCircle, Plus } from "lucide-react";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -37,6 +37,7 @@ type MedicineFormDialogProps = {
   medicine?: Medicine | null;
   categories: MedicineCategory[];
   isPending: boolean;
+  onAddCategory: () => void;
   onSubmit: (values: MedicineFormValues) => void;
 };
 
@@ -80,6 +81,7 @@ export function MedicineFormDialog({
   medicine,
   categories,
   isPending,
+  onAddCategory,
   onSubmit,
 }: MedicineFormDialogProps) {
   const form = useForm<MedicineFormValues>({
@@ -152,32 +154,45 @@ export function MedicineFormDialog({
               />
             </FormField>
             <FormField label="Category">
-              <Controller
-                control={form.control}
-                name="category_id"
-                render={({ field }) => (
-                  <Select
-                    value={field.value || "none"}
-                    onValueChange={(value) =>
-                      field.onChange(value === "none" ? "" : value)
-                    }
-                  >
-                    <SelectTrigger aria-label="Category">
-                      <SelectValue placeholder="No category" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">No category</SelectItem>
-                      {categories
-                        .filter((category) => category.is_active)
-                        .map((category) => (
-                          <SelectItem key={category.id} value={category.id}>
-                            {category.name}
-                          </SelectItem>
-                        ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
+              <div className="flex min-w-0 gap-2">
+                <Controller
+                  control={form.control}
+                  name="category_id"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value || "none"}
+                      onValueChange={(value) =>
+                        field.onChange(value === "none" ? "" : value)
+                      }
+                    >
+                      <SelectTrigger aria-label="Category">
+                        <SelectValue placeholder="No category" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">No category</SelectItem>
+                        {categories
+                          .filter((category) => category.is_active)
+                          .map((category) => (
+                            <SelectItem key={category.id} value={category.id}>
+                              {category.name}
+                            </SelectItem>
+                          ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  className="shrink-0"
+                  onClick={onAddCategory}
+                  aria-label="Add category"
+                  title="Add category"
+                >
+                  <Plus className="size-4" />
+                </Button>
+              </div>
             </FormField>
             <FormField label="Unit" error={form.formState.errors.unit?.message}>
               <Input

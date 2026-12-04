@@ -481,14 +481,17 @@ export function MedicineCatalog({ role }: MedicineCatalogProps) {
         medicine={editingMedicine}
         categories={categories}
         isPending={medicineMutation.isPending}
+        onAddCategory={() => setCategoryOpen(true)}
         onSubmit={(values) => medicineMutation.mutate(values)}
       />
-      <CategoryDialog
-        open={categoryOpen}
-        onOpenChange={setCategoryOpen}
-        isPending={categoryMutation.isPending}
-        onSubmit={(values) => categoryMutation.mutate(values)}
-      />
+      {categoryOpen ? (
+        <CategoryDialog
+          open={categoryOpen}
+          onOpenChange={setCategoryOpen}
+          isPending={categoryMutation.isPending}
+          onSubmit={(values) => categoryMutation.mutate(values)}
+        />
+      ) : null}
       <MedicineDetailsDialog
         medicine={detailsMedicine}
         open={detailsMedicine !== null}
