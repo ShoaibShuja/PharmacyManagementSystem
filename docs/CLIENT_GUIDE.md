@@ -15,7 +15,7 @@ or multiple branches.
 | Pharmacist | Medicines, stock, sales, suppliers, purchases, reports, and view-only settings. |
 | Cashier | Sales and medicine availability only. |
 
-Sign in with the email and password given by the Admin. Use **Sign out** before
+Sign in with the email and password given by the Admin. Select the eye beside the password to show or hide it. Use **Sign out** before
 leaving a shared computer. Cashiers open **Sales** first; Admins and Pharmacists
 open the **Dashboard** first.
 
@@ -173,6 +173,8 @@ insurance, multi-branch management, loyalty programmes, full accounting, and
 AI demand forecasting unless the product scope is formally changed.
 
 ## Change History
+
+- **Login update:** the eye button shows or hides the password.
 
 - **Password recovery:** staff can request an email link and choose a new password.
 

@@ -4,6 +4,8 @@ Last updated: December 4, 2026.
 
 ## Current Phase
 
+Login password visibility: select the eye button to show or hide the password while signing in.
+
 Password recovery: users can request a recovery email and set a new password. Add each deployment URL ending in `/auth/callback` to Supabase Authentication redirect URLs and configure email delivery. Open the link in the same browser. No database migration is required.
 
 Staff account editing: Admins can edit name, email, password, and active status, and change roles. Apply `202612040003_edit_staff_accounts.sql` and configure the server-only service-role key for email and password changes. Admins cannot deactivate themselves.
@@ -121,6 +123,8 @@ Current and maintained:
 - The application targets browsers supported by Next.js 16. Extremely old browsers and obsolete embedded webviews cannot be guaranteed; use a current Chrome, Edge, Firefox, or Safari release.
 
 ## Latest Test and Build Status
+
+Login password visibility: lint, typecheck, and production build passed on December 4, 2026; browser verification is pending.
 
 Password recovery: lint and typecheck passed; production build and live email verification are documented below.
 
