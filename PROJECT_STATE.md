@@ -4,6 +4,8 @@ Last updated: December 4, 2026.
 
 ## Current Phase
 
+Admin account creation: Settings can create staff accounts with a name, email, password and role. Configure the server-only `SUPABASE_SERVICE_ROLE_KEY`; no migration is required.
+
 Sale attribution update: sales history and sales reports show and search the recorded seller; CSV and PDF sales exports include the seller. Apply migration `202612040002_sale_sellers.sql` before deployment.
 
 Medicine category filter update: the Medicines category dropdown includes a search field for finding categories.
@@ -82,8 +84,9 @@ Required:
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY` (server only, required for account creation)
 
-Legacy alternative: `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Configure one public key, not both. No service-role key or application URL is required by the current app. See `.env.example`.
+Legacy alternative: `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Configure one public key, not both. The service-role key is used only by the server-side account creation action; no application URL is required. See `.env.example`.
 
 ## Security and RLS Status
 
@@ -114,6 +117,8 @@ Current and maintained:
 
 ## Latest Test and Build Status
 
+Account creation: schema self-check, lint, typecheck, and production build passed; signed-in Supabase verification is pending.
+
 Sale attribution update: lint, typecheck, and production build passed on December 4, 2026; signed-in role and migration verification remain pending.
 
 Medicine category filter update: lint, typecheck, and production build passed on December 4, 2026; signed-in manual verification is pending.
@@ -133,9 +138,10 @@ Passed on August 4, 2026:
 
 ## Next Recommended Step
 
+Configure the server-only service-role key and verify account creation and role restrictions with separate staff accounts.
+
 Apply the sale sellers migration and verify seller names, searches, exports, and role access with separate staff accounts.
 
 Apply the medicine units migration and verify unit creation and selection with Admin and Pharmacist accounts.
 
 Deploy Phase 24 to Vercel, then test the deployed URL on the previously affected devices. Open it once normally, once in private browsing, switch themes, disconnect/reconnect the network, and verify role-specific navigation with Admin, Pharmacist, and Cashier accounts.
-
