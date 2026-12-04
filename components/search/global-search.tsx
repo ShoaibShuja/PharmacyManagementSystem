@@ -83,7 +83,7 @@ export function GlobalSearch({ role }: { role: AppRole }) {
     <>
       <Button
         variant="outline"
-        className="h-9 w-9 px-0 sm:w-64 sm:justify-start sm:px-3 sm:text-muted-foreground"
+        className="h-9 w-9 px-0 sm:w-40 sm:justify-start sm:px-3 sm:text-muted-foreground"
         onClick={() => setOpen(true)}
         aria-label={t("searchPharmacyRecords")}
       >

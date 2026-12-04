@@ -4,6 +4,8 @@ Last updated: December 5, 2026.
 
 ## Current Phase
 
+Header search update: the search button is narrower and uses a shorter label in all supported languages.
+
 Language selector appearance update: the sign-in, recovery, and signed-in
 headers use the shared dropdown style with a language icon.
 
@@ -132,6 +134,8 @@ Current and maintained:
 - The application targets browsers supported by Next.js 16. Extremely old browsers and obsolete embedded webviews cannot be guaranteed; use a current Chrome, Edge, Firefox, or Safari release.
 
 ## Latest Test and Build Status
+
+Header search update: lint, typecheck, localization tests, and production build passed on December 5, 2026. Signed-in visual verification is pending.
 
 Language selector update: lint, typecheck, and production build passed. Mobile browser checks
 covered English, Dari, Pashto, and language persistence on password recovery.

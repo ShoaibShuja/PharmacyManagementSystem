@@ -188,6 +188,8 @@ AI demand forecasting unless the product scope is formally changed.
 
 ## Change History
 
+- **Header search update:** the search button is smaller and has a shorter label.
+
 - **Languages** The app now offers English, Afghan Farsi (Dari), and Pashto, with translated screens, receipts, and reports.
 
 - **Settings layout update:** the staff table uses its width without extra space after the Edit button.
