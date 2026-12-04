@@ -42,7 +42,9 @@ expiry warnings. Open an alert or list item to investigate it.
    The new unit is shared with other staff and selected automatically.
 5. Save. New medicines have zero stock until a delivery is received.
 
-Use search and filters to find medicines. Deactivate a medicine instead of
+Use search and filters to find medicines. Open **All categories** and type in
+**Search categories** to find a category, then select it. Select **Clear** to
+reset the filters. Deactivate a medicine instead of
 deleting it. Cashiers can view medicine availability but cannot change it.
 
 ### Manage Stock and Expiry
@@ -158,6 +160,7 @@ AI demand forecasting unless the product scope is formally changed.
 
 ## Change History
 
+- **Medicine category filter update:** search the category dropdown to find a category quickly.
 - **Medicine unit update:** choose a unit from the list or add a shared unit beside the dropdown.
 - **Medicine form update:** categories can be added beside the category dropdown.
 - **Dialog update:** windows no longer close from outside clicks or Escape.

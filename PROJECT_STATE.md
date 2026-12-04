@@ -4,6 +4,8 @@ Last updated: December 4, 2026.
 
 ## Current Phase
 
+Medicine category filter update: the Medicines category dropdown includes a search field for finding categories.
+
 Medicine unit update: Admins and Pharmacists can select a counting unit and add shared unit types from the medicine form. Existing medicine unit values remain unchanged.
 
 Medicine form update: Admins and Pharmacists can add a category beside the category dropdown without leaving the medicine form.
@@ -108,6 +110,8 @@ Current and maintained:
 - The application targets browsers supported by Next.js 16. Extremely old browsers and obsolete embedded webviews cannot be guaranteed; use a current Chrome, Edge, Firefox, or Safari release.
 
 ## Latest Test and Build Status
+
+Medicine category filter update: lint, typecheck, and production build passed on December 4, 2026; signed-in manual verification is pending.
 
 Medicine unit update: lint, typecheck, and production build passed on December 4, 2026; signed-in database verification is pending.
 
