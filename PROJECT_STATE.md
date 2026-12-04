@@ -4,6 +4,8 @@ Last updated: December 4, 2026.
 
 ## Current Phase
 
+Password recovery: users can request a recovery email and set a new password. Add each deployment URL ending in `/auth/callback` to Supabase Authentication redirect URLs and configure email delivery. Open the link in the same browser. No database migration is required.
+
 Staff account editing: Admins can edit name, email, password, and active status, and change roles. Apply `202612040003_edit_staff_accounts.sql` and configure the server-only service-role key for email and password changes. Admins cannot deactivate themselves.
 
 Staff account creation is not present in the current code; create accounts in Supabase Authentication.
@@ -120,6 +122,8 @@ Current and maintained:
 
 ## Latest Test and Build Status
 
+Password recovery: lint and typecheck passed; production build and live email verification are documented below.
+
 Staff account editing: lint, typecheck, production build, and schema checks are recorded after implementation; live Supabase authorization and account changes require manual verification.
 
 Staff account creation is not implemented in the current code.
@@ -142,6 +146,8 @@ Passed on August 4, 2026:
 - `git diff --check`
 
 ## Next Recommended Step
+
+Configure Supabase recovery redirects and email delivery, then test recovery with a real staff account.
 
 Configure the server-only service-role key and verify account creation and role restrictions with separate staff accounts.
 

@@ -19,6 +19,13 @@ Sign in with the email and password given by the Admin. Use **Sign out** before
 leaving a shared computer. Cashiers open **Sales** first; Admins and Pharmacists
 open the **Dashboard** first.
 
+### Reset a Forgotten Password
+
+1. On the sign-in page, select **Forgot password?** and enter your account email.
+2. Check your email and open the recovery link in the same browser where you requested it.
+3. Enter and confirm a new password of at least eight characters, then sign in.
+4. If the link expires or does not work, request a new one. Ask an Admin if the email does not arrive.
+
 ## Daily Work
 
 Open windows stay open when you click outside them or press Escape. Use the X,
@@ -128,6 +135,8 @@ The technical owner should follow `docs/DEPLOYMENT.md`. The live site needs:
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or the legacy anon key, not both)
 - `SUPABASE_SERVICE_ROLE_KEY`, a secret server-only key needed to change staff email addresses and passwords
 
+In Supabase Authentication URL Configuration, add the site address followed by `/auth/callback` to the allowed redirect URLs for each environment. Configure working email delivery and test a recovery email. The recovery email template must use the standard confirmation URL.
+
 Before going live, apply all Supabase migrations in order, create Admin,
 Pharmacist, and Cashier test accounts, and complete the manual QA checklist.
 Keep the service-role key secret: configure it only as a server environment variable, never with a `NEXT_PUBLIC_` prefix or in source code.
@@ -164,6 +173,8 @@ insurance, multi-branch management, loyalty programmes, full accounting, and
 AI demand forecasting unless the product scope is formally changed.
 
 ## Change History
+
+- **Password recovery:** staff can request an email link and choose a new password.
 
 - **Staff account update:** Admins can edit staff details and activate or deactivate accounts.
 

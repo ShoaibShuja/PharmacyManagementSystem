@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import { CircleAlert, LoaderCircle } from "lucide-react";
 import {
   loginAction,
@@ -50,6 +51,7 @@ export function LoginForm() {
           className="h-10 w-full rounded-md border bg-background px-3 font-normal outline-none focus:ring-2 focus:ring-ring disabled:opacity-60"
         />
       </label>
+      <div className="text-right text-sm"><Link href="/forgot-password" className="text-primary underline-offset-4 hover:underline">Forgot password?</Link></div>
       <Button type="submit" className="w-full" disabled={isPending}>
         {isPending ? (
           <>
