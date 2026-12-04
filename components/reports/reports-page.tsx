@@ -105,6 +105,7 @@ export function ReportsPage() {
       const matchesSearch =
         !term ||
         sale.sale_number.toLowerCase().includes(term) ||
+        sale.sellerName.toLowerCase().includes(term) ||
         sale.payment_method.toLowerCase().includes(term);
       return date >= startDate && date <= endDate && matchesSearch;
     });
@@ -256,6 +257,7 @@ export function ReportsPage() {
         columns: [
           { header: "Sale", key: "sale", width: 42 },
           { header: "Date", key: "date", width: 38 },
+          { header: "Sold by", key: "seller", width: 38 },
           { header: "Payment", key: "payment", width: 30 },
           { header: "Subtotal", key: "subtotal", align: "right" },
           { header: "Discount", key: "discount", align: "right" },
@@ -266,6 +268,7 @@ export function ReportsPage() {
           date: sale.completed_at
             ? dateFormatter.format(new Date(sale.completed_at))
             : "",
+          seller: sale.sellerName,
           payment: sale.payment_method,
           subtotal: sale.subtotal.toFixed(2),
           discount: sale.discount_amount.toFixed(2),

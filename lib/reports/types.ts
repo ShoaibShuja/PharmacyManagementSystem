@@ -9,7 +9,7 @@ export type ReportSale = Pick<
   | "total_amount"
   | "payment_method"
   | "completed_at"
->;
+> & { sellerName: string };
 
 export type ReportSaleItem = Pick<
   Tables<"sale_items">,

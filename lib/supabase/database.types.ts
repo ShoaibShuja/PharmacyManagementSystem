@@ -467,6 +467,10 @@ export type Database = {
       };
     };
     Functions: {
+      get_sale_sellers: {
+        Args: { sale_ids: string[] };
+        Returns: { sale_id: string; seller_name: string }[];
+      };
       complete_sale: {
         Args: {
           requested_items: Json;

@@ -4,6 +4,8 @@ Last updated: December 4, 2026.
 
 ## Current Phase
 
+Sale attribution update: sales history and sales reports show and search the recorded seller; CSV and PDF sales exports include the seller. Apply migration `202612040002_sale_sellers.sql` before deployment.
+
 Medicine category filter update: the Medicines category dropdown includes a search field for finding categories.
 
 Medicine unit update: Admins and Pharmacists can select a counting unit and add shared unit types from the medicine form. Existing medicine unit values remain unchanged.
@@ -70,6 +72,7 @@ Migrations, all required in filename order:
 4. `202606190003_admin_settings.sql`
 5. `202606190004_production_hardening.sql`
 6. `202612040001_medicine_units.sql` (apply before deploying the medicine unit update)
+7. `202612040002_sale_sellers.sql` (apply before deploying the sale attribution update)
 
 The medicine units migration seeds common units and copies existing medicine unit values. `supabase/seed.sql` contains reset/demo data; it is not a production migration.
 
@@ -111,6 +114,8 @@ Current and maintained:
 
 ## Latest Test and Build Status
 
+Sale attribution update: lint, typecheck, and production build passed on December 4, 2026; signed-in role and migration verification remain pending.
+
 Medicine category filter update: lint, typecheck, and production build passed on December 4, 2026; signed-in manual verification is pending.
 
 Medicine unit update: lint, typecheck, and production build passed on December 4, 2026; signed-in database verification is pending.
@@ -128,6 +133,9 @@ Passed on August 4, 2026:
 
 ## Next Recommended Step
 
+Apply the sale sellers migration and verify seller names, searches, exports, and role access with separate staff accounts.
+
 Apply the medicine units migration and verify unit creation and selection with Admin and Pharmacist accounts.
 
 Deploy Phase 24 to Vercel, then test the deployed URL on the previously affected devices. Open it once normally, once in private browsing, switch themes, disconnect/reconnect the network, and verify role-specific navigation with Admin, Pharmacist, and Cashier accounts.
+

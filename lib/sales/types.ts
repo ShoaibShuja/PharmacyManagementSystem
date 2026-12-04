@@ -77,6 +77,7 @@ export type SaleHistoryItem = Pick<
 >;
 
 export type SaleHistoryDetail = SaleHistoryItem & {
+  sellerName: string;
   items: ReceiptItem[];
 };
 
