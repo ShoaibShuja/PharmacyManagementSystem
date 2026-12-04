@@ -1,5 +1,7 @@
 "use client";
 
+import { getValidationMessage } from "@/lib/errors";
+import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircle } from "lucide-react";
 import { useEffect } from "react";
@@ -65,6 +67,7 @@ export function SupplierFormDialog({
   isPending: boolean;
   onSubmit: (values: SupplierFormValues) => void;
 }) {
+  const t = useTranslations();
   const form = useForm<SupplierFormValues>({
     resolver: zodResolver(supplierSchema),
     defaultValues,
@@ -78,9 +81,9 @@ export function SupplierFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{supplier ? "Edit supplier" : "Add supplier"}</DialogTitle>
+          <DialogTitle>{supplier ? t("editSupplier") : t("addSupplier")}</DialogTitle>
           <DialogDescription>
-            Store the contact details staff need when ordering medicine.
+            {t("storeTheContactDetailsStaffNeedWhen")}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -89,40 +92,40 @@ export function SupplierFormDialog({
           noValidate
         >
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Supplier name" error={form.formState.errors.name?.message}>
+            <Field label={t("supplierName")} error={form.formState.errors.name?.message}>
               <Input
                 autoFocus
-                aria-label="Supplier name"
+                aria-label={t("supplierName")}
                 {...form.register("name")}
               />
             </Field>
             <Field
-              label="Contact person"
+              label={t("contactPerson")}
               error={form.formState.errors.contact_person?.message}
             >
               <Input
-                aria-label="Contact person"
+                aria-label={t("contactPerson")}
                 {...form.register("contact_person")}
               />
             </Field>
-            <Field label="Phone" error={form.formState.errors.phone?.message}>
+            <Field label={t("phone")} error={form.formState.errors.phone?.message}>
               <Input
-                aria-label="Phone"
+                aria-label={t("phone")}
                 type="tel"
                 {...form.register("phone")}
               />
             </Field>
-            <Field label="Email" error={form.formState.errors.email?.message}>
+            <Field label={t("email")} error={form.formState.errors.email?.message}>
               <Input
-                aria-label="Email"
+                aria-label={t("email")}
                 type="email"
                 {...form.register("email")}
               />
             </Field>
             <div className="sm:col-span-2">
-              <Field label="Address" error={form.formState.errors.address?.message}>
+              <Field label={t("address")} error={form.formState.errors.address?.message}>
                 <Textarea
-                  aria-label="Address"
+                  aria-label={t("address")}
                   rows={3}
                   {...form.register("address")}
                 />
@@ -130,18 +133,18 @@ export function SupplierFormDialog({
             </div>
             <div className="sm:col-span-2">
               <Field
-                label="Notes"
+                label={t("notes")}
                 error={form.formState.errors.notes?.message}
-                hint="Optional ordering instructions or account references."
+                hint={t("optionalOrderingInstructionsOrAccountReferences")}
               >
                 <Textarea
-                  aria-label="Notes"
+                  aria-label={t("notes")}
                   rows={4}
                   {...form.register("notes")}
                 />
               </Field>
             </div>
-            <Field label="Status">
+            <Field label={t("status")}>
               <Controller
                 control={form.control}
                 name="is_active"
@@ -150,12 +153,12 @@ export function SupplierFormDialog({
                     value={field.value ? "active" : "inactive"}
                     onValueChange={(value) => field.onChange(value === "active")}
                   >
-                    <SelectTrigger aria-label="Status">
+                    <SelectTrigger aria-label={t("status")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="active">Active</SelectItem>
-                      <SelectItem value="inactive">Inactive</SelectItem>
+                      <SelectItem value="active">{t("active")}</SelectItem>
+                      <SelectItem value="inactive">{t("inactive")}</SelectItem>
                     </SelectContent>
                   </Select>
                 )}
@@ -168,11 +171,11 @@ export function SupplierFormDialog({
               variant="outline"
               onClick={() => onOpenChange(false)}
             >
-              Cancel
+              {t("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
               {isPending ? <LoaderCircle className="size-4 animate-spin" /> : null}
-              {supplier ? "Save changes" : "Add supplier"}
+              {supplier ? t("saveChanges") : t("addSupplier")}
             </Button>
           </DialogFooter>
         </form>
@@ -192,12 +195,13 @@ function Field({
   hint?: string;
   children: React.ReactNode;
 }) {
+  const t = useTranslations();
   return (
     <div className="grid gap-2">
       <Label>{label}</Label>
       {children}
       {error ? (
-        <p className="text-xs text-destructive">{error}</p>
+        <p className="text-xs text-destructive">{getValidationMessage(t, error)}</p>
       ) : hint ? (
         <p className="text-xs text-muted-foreground">{hint}</p>
       ) : null}

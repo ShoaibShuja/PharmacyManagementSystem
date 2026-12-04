@@ -90,8 +90,8 @@ export function buildExpiryRows(
     return [
       {
         ...batch,
-        medicineName: medicine?.brand_name ?? "Unknown medicine",
-        unit: medicine?.unit ?? "units",
+        medicineName: medicine?.brand_name ?? null,
+        unit: medicine?.unit ?? null,
         daysUntilExpiry,
         window,
         stockValue: roundMoney(batch.current_quantity * batch.cost_price),
@@ -114,7 +114,7 @@ export function buildTopSellingMedicines(
     if (!includedSaleIds.has(item.sale_id)) continue;
     const current = totals.get(item.medicine_id) ?? {
       medicineId: item.medicine_id,
-      medicineName: medicineMap.get(item.medicine_id) ?? "Unknown medicine",
+      medicineName: medicineMap.get(item.medicine_id) ?? null,
       quantity: 0,
       salesValue: 0,
     };

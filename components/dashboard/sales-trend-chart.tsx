@@ -1,5 +1,7 @@
 "use client";
 
+import { useDisplayFormatter } from "@/i18n/use-display-formatter";
+import { useTranslations } from "next-intl";
 import {
   Area,
   AreaChart,
@@ -18,10 +20,12 @@ export function SalesTrendChart({
   data: SalesTrendPoint[];
   currencyCode: string;
 }) {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   return (
     <div
       className="h-64 w-full rounded-xl bg-[linear-gradient(180deg,oklch(0.985_0.004_165),transparent)] px-1 pt-1 dark:bg-[linear-gradient(180deg,oklch(0.24_0.028_165),transparent)]"
-      aria-label="Seven day sales trend chart"
+      aria-label={t("sevenDaySalesTrendChart")}
     >
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 8, right: 8, left: -18 }}>
@@ -43,7 +47,7 @@ export function SalesTrendChart({
             axisLine={false}
             tickLine={false}
             fontSize={12}
-            tickFormatter={(value: number) => `${value}`}
+            tickFormatter={(value: number) => f.number(value)}
           />
           <Tooltip
             cursor={{ stroke: "var(--border)" }}
@@ -55,8 +59,8 @@ export function SalesTrendChart({
               fontSize: "0.75rem",
             }}
             formatter={(value) => [
-              `${currencyCode} ${Number(value).toFixed(2)}`,
-              "Sales",
+              `${currencyCode} ${f.number(Number(value), "amount")}`,
+              t("sales"),
             ]}
           />
           <Area

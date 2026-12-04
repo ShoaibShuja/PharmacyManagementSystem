@@ -1,5 +1,7 @@
 "use client";
 
+import { useDisplayFormatter } from "@/i18n/use-display-formatter";
+import { useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ClipboardList,
@@ -61,13 +63,9 @@ type StatusFilter =
   | "cancelled";
 type SortOption = "newest" | "oldest" | "value-high" | "value-low";
 
-const dateFormatter = new Intl.DateTimeFormat("en", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-});
-
 export function PurchaseManagement() {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
   const [search, setSearch] = useState(() => searchParams.get("search") ?? "");
@@ -102,9 +100,9 @@ export function PurchaseManagement() {
     onSuccess: async () => {
       await refresh();
       setFormOpen(false);
-      toast.success("Purchase order draft created.");
+      toast.success(t("purchaseOrderDraftCreated"));
     },
-    onError: (error) => toast.error(getUserErrorMessage(error)),
+    onError: (error) => toast.error(getUserErrorMessage(t, error)),
   });
 
   const statusMutation = useMutation({
@@ -120,11 +118,11 @@ export function PurchaseManagement() {
       setSelectedOrder(null);
       toast.success(
         variables.status === "ordered"
-          ? "Purchase order marked as ordered."
-          : "Purchase order cancelled.",
+          ? t("purchaseOrderMarkedAsOrdered")
+          : t("purchaseOrderCancelled"),
       );
     },
-    onError: (error) => toast.error(getUserErrorMessage(error)),
+    onError: (error) => toast.error(getUserErrorMessage(t, error)),
   });
 
   const receiveMutation = useMutation({
@@ -138,10 +136,10 @@ export function PurchaseManagement() {
     onSuccess: async () => {
       await refresh();
       setSelectedOrder(null);
-      toast.success("Delivery confirmed and inventory stock increased.");
+      toast.success(t("deliveryConfirmedAndInventoryStockIncreased"));
     },
     onError: (error) => {
-      toast.error(getUserErrorMessage(error));
+      toast.error(getUserErrorMessage(t, error));
       purchasesQuery.refetch();
     },
   });
@@ -173,10 +171,11 @@ export function PurchaseManagement() {
   if (purchasesQuery.isError || !purchasesQuery.data) {
     return (
       <ErrorState
-        title="Purchase orders could not be loaded"
+        title={t("purchaseOrdersCouldNotBeLoaded")}
         message={getUserErrorMessage(
+          t,
           purchasesQuery.error,
-          "Purchase data is unavailable.",
+          t("purchaseDataIsUnavailable"),
         )}
         onRetry={() => purchasesQuery.refetch()}
       />
@@ -197,27 +196,26 @@ export function PurchaseManagement() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Purchase orders"
-        description="Order medicine from suppliers and receive it into batch inventory."
+        title={t("purchaseOrders2")}
+        description={t("orderMedicineFromSuppliersAndReceiveIt")}
         action={
           <Button onClick={() => setFormOpen(true)} disabled={!canCreate}>
             <Plus className="size-4" />
-            Create order
+            {t("createOrder")}
           </Button>
         }
       />
 
       {!canCreate ? (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-          Add an active supplier and at least one active medicine before creating
-          a purchase order.
+          {t("addAnActiveSupplierAndAtLeast")}
         </div>
       ) : null}
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <Summary icon={ClipboardList} label="All orders" value={orders.length} />
-        <Summary icon={Truck} label="Awaiting delivery" value={orderedCount} />
-        <Summary icon={PackageCheck} label="Delivered" value={deliveredCount} />
+        <Summary icon={ClipboardList} label={t("allOrders")} value={orders.length} />
+        <Summary icon={Truck} label={t("awaitingDelivery")} value={orderedCount} />
+        <Summary icon={PackageCheck} label={t("delivered")} value={deliveredCount} />
       </div>
 
       <Card>
@@ -229,8 +227,8 @@ export function PurchaseManagement() {
                 setSearch(value);
                 setPage(1);
               }}
-              placeholder="Search order number, supplier, or medicine"
-              label="Search purchase orders"
+              placeholder={t("searchOrderNumberSupplierOrMedicine")}
+              label={t("searchPurchaseOrders")}
             />
             <Select
               value={statusFilter}
@@ -239,15 +237,15 @@ export function PurchaseManagement() {
                 setPage(1);
               }}
             >
-              <SelectTrigger aria-label="Purchase order status filter">
+              <SelectTrigger aria-label={t("purchaseOrderStatusFilter")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All statuses</SelectItem>
-                <SelectItem value="draft">Draft</SelectItem>
-                <SelectItem value="ordered">Ordered</SelectItem>
-                <SelectItem value="received">Delivered</SelectItem>
-                <SelectItem value="cancelled">Cancelled</SelectItem>
+                <SelectItem value="all">{t("allStatuses")}</SelectItem>
+                <SelectItem value="draft">{t("draft")}</SelectItem>
+                <SelectItem value="ordered">{t("ordered")}</SelectItem>
+                <SelectItem value="received">{t("delivered")}</SelectItem>
+                <SelectItem value="cancelled">{t("cancelled")}</SelectItem>
               </SelectContent>
             </Select>
             <Select
@@ -257,14 +255,14 @@ export function PurchaseManagement() {
                 setPage(1);
               }}
             >
-              <SelectTrigger aria-label="Sort purchase orders">
+              <SelectTrigger aria-label={t("sortPurchaseOrders")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="newest">Newest first</SelectItem>
-                <SelectItem value="oldest">Oldest first</SelectItem>
-                <SelectItem value="value-high">Highest value</SelectItem>
-                <SelectItem value="value-low">Lowest value</SelectItem>
+                <SelectItem value="newest">{t("newestFirst")}</SelectItem>
+                <SelectItem value="oldest">{t("oldestFirst")}</SelectItem>
+                <SelectItem value="value-high">{t("highestValue")}</SelectItem>
+                <SelectItem value="value-low">{t("lowestValue")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -272,17 +270,17 @@ export function PurchaseManagement() {
           {filteredOrders.length === 0 ? (
             <div className="p-6">
               <EmptyState
-                title={orders.length === 0 ? "No purchase orders yet" : "No orders found"}
+                title={orders.length === 0 ? t("noPurchaseOrdersYet") : t("noOrdersFound")}
                 description={
                   orders.length === 0
-                    ? "Create a draft order when stock needs to be replenished."
-                    : "Try another search or status filter."
+                    ? t("createADraftOrderWhenStockNeeds")
+                    : t("tryAnotherSearchOrStatusFilter")
                 }
                 action={
                   orders.length === 0 && canCreate ? (
                     <Button onClick={() => setFormOpen(true)}>
                       <Plus className="size-4" />
-                      Create order
+                      {t("createOrder")}
                     </Button>
                   ) : null
                 }
@@ -294,13 +292,13 @@ export function PurchaseManagement() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Order</TableHead>
-                      <TableHead>Supplier</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Created</TableHead>
-                      <TableHead>Items</TableHead>
-                      <TableHead className="text-right">Total</TableHead>
-                      <TableHead className="text-right">Details</TableHead>
+                      <TableHead>{t("order")}</TableHead>
+                      <TableHead>{t("supplier")}</TableHead>
+                      <TableHead>{t("status")}</TableHead>
+                      <TableHead>{t("created")}</TableHead>
+                      <TableHead>{t("items")}</TableHead>
+                      <TableHead className="text-end">{t("total")}</TableHead>
+                      <TableHead className="text-end">{t("details")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -309,25 +307,25 @@ export function PurchaseManagement() {
                         <TableCell className="font-medium">
                           {order.order_number}
                         </TableCell>
-                        <TableCell>{order.supplier?.name ?? "Unknown"}</TableCell>
+                        <TableCell>{order.supplier?.name ?? t("unknown")}</TableCell>
                         <TableCell><StatusBadge status={order.status} /></TableCell>
                         <TableCell>
-                          {dateFormatter.format(new Date(order.created_at))}
+                          {f.dateTime(new Date(order.created_at), "date")}
                         </TableCell>
                         <TableCell>
-                          {order.items.length} medicines · {order.totalUnits} units
+                          {t("purchaseCounts", { medicines: order.items.length, units: order.totalUnits })}
                         </TableCell>
-                        <TableCell className="text-right font-semibold">
-                          {currencyCode} {order.total_amount.toFixed(2)}
+                        <TableCell className="text-end font-semibold">
+                          {currencyCode} {f.number(order.total_amount, "amount")}
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="text-end">
                           <Button
                             variant="outline"
                             size="sm"
                             onClick={() => setSelectedOrder(order)}
                           >
                             <Eye className="size-4" />
-                            View
+                            {t("view2")}
                           </Button>
                         </TableCell>
                       </TableRow>
@@ -340,24 +338,24 @@ export function PurchaseManagement() {
                   <button
                     type="button"
                     key={order.id}
-                    className="w-full p-4 text-left hover:bg-muted/40"
+                    className="w-full p-4 text-start hover:bg-muted/40"
                     onClick={() => setSelectedOrder(order)}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className="font-semibold">{order.order_number}</p>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          {order.supplier?.name ?? "Unknown supplier"}
+                          {order.supplier?.name ?? t("unknownSupplier")}
                         </p>
                       </div>
                       <StatusBadge status={order.status} />
                     </div>
                     <div className="mt-4 flex justify-between text-sm">
                       <span className="text-muted-foreground">
-                        {order.totalUnits} units
+                        {t("unitCount", { count: order.totalUnits })}
                       </span>
                       <span className="font-semibold">
-                        {currencyCode} {order.total_amount.toFixed(2)}
+                        {currencyCode} {f.number(order.total_amount, "amount")}
                       </span>
                     </div>
                   </button>
@@ -367,7 +365,6 @@ export function PurchaseManagement() {
                 page={paginatedOrders.page}
                 pageSize={pageSize}
                 totalItems={filteredOrders.length}
-                itemLabel="orders"
                 onPageChange={setPage}
                 onPageSizeChange={(value) => {
                   setPageSize(value);
@@ -422,13 +419,14 @@ function Summary({
   label: string;
   value: number;
 }) {
+  const f = useDisplayFormatter();
   return (
     <div className="flex items-center gap-4 rounded-xl border bg-card p-4 shadow-sm">
       <div className="grid size-10 place-items-center rounded-lg bg-primary/10 text-primary">
         <Icon className="size-5" />
       </div>
       <div>
-        <p className="text-2xl font-semibold tracking-tight">{value}</p>
+        <p className="text-2xl font-semibold tracking-tight">{f.number(value)}</p>
         <p className="text-xs text-muted-foreground">{label}</p>
       </div>
     </div>

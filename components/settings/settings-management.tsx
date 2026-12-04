@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { PharmacySettingsForm } from "@/components/settings/pharmacy-settings-form";
@@ -27,6 +28,7 @@ export function SettingsManagement({
   role: AppRole;
   currentUserId: string;
 }) {
+  const t = useTranslations();
   const isAdmin = role === "admin";
   const queryClient = useQueryClient();
   const settingsQuery = useQuery({
@@ -45,13 +47,14 @@ export function SettingsManagement({
         queryClient.invalidateQueries({ queryKey: ["sales-page"] }),
         queryClient.invalidateQueries({ queryKey: ["reports"] }),
       ]);
-      toast.success("Pharmacy settings saved.");
+      toast.success(t("pharmacySettingsSaved"));
     },
     onError: (error) =>
       toast.error(
         getUserErrorMessage(
+          t,
           error,
-          "Pharmacy settings could not be saved.",
+          t("pharmacySettingsCouldNotBeSaved"),
         ),
       ),
   });
@@ -61,13 +64,14 @@ export function SettingsManagement({
       changeUserRole(userId, role),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey });
-      toast.success("User role changed.");
+      toast.success(t("userRoleChanged"));
     },
     onError: (error) =>
       toast.error(
         getUserErrorMessage(
+          t,
           error,
-          "The user role could not be changed.",
+          t("theUserRoleCouldNotBeChanged"),
         ),
       ),
   });
@@ -77,18 +81,19 @@ export function SettingsManagement({
       const result = await editUser(values);
       if (result.error) throw new Error(result.error);
     },
-    onSuccess: async () => { await queryClient.invalidateQueries({ queryKey }); toast.success("Account saved."); },
-    onError: async (error) => { await queryClient.invalidateQueries({ queryKey }); toast.error(getUserErrorMessage(error, "Account could not be saved.")); },
+    onSuccess: async () => { await queryClient.invalidateQueries({ queryKey }); toast.success(t("accountSaved")); },
+    onError: async (error) => { await queryClient.invalidateQueries({ queryKey }); toast.error(getUserErrorMessage(t, error, t("accountCouldNotBeSaved"))); },
   });
 
   if (settingsQuery.isLoading) return <LoadingState />;
   if (settingsQuery.isError || !settingsQuery.data) {
     return (
       <ErrorState
-        title="Settings could not be loaded"
+        title={t("settingsCouldNotBeLoaded")}
         message={getUserErrorMessage(
+          t,
           settingsQuery.error,
-          "The settings page is unavailable.",
+          t("theSettingsPageIsUnavailable"),
         )}
         onRetry={() => settingsQuery.refetch()}
       />
@@ -98,11 +103,11 @@ export function SettingsManagement({
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Settings"
+        title={t("settings")}
         description={
           isAdmin
-            ? "Manage pharmacy details and staff roles."
-            : "Review the pharmacy details used across the system."
+            ? t("managePharmacyDetailsAndStaffRoles")
+            : t("reviewThePharmacyDetailsUsedAcrossThe")
         }
       />
 

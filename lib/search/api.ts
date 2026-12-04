@@ -1,9 +1,13 @@
+import type { useDisplayFormatter } from "@/i18n/use-display-formatter";
+import { purchaseStatusKey } from "@/i18n/labels";
 import type { AppRole } from "@/lib/auth/types";
 import type { GlobalSearchResult } from "@/lib/search/types";
 import { createClient } from "@/lib/supabase/client";
 
 export async function getGlobalSearchData(
   role: AppRole,
+  t: (key: string) => string,
+  f: ReturnType<typeof useDisplayFormatter>,
 ): Promise<GlobalSearchResult[]> {
   const supabase = createClient();
   const staff = role === "admin" || role === "pharmacist";
@@ -50,7 +54,7 @@ export async function getGlobalSearchData(
       title: medicine.brand_name,
       description:
         [medicine.generic_name, medicine.strength].filter(Boolean).join(" · ") ||
-        (medicine.status === "active" ? "Active medicine" : "Inactive medicine"),
+        t(medicine.status === "active" ? "activeMedicine" : "inactiveMedicine"),
       href: "/medicines",
       keywords: [
         medicine.brand_name,
@@ -67,10 +71,10 @@ export async function getGlobalSearchData(
       id: sale.id,
       type: "sale" as const,
       title: sale.sale_number,
-      description: `${sale.payment_method} · ${sale.total_amount.toFixed(2)} · ${
+      description: `${t(sale.payment_method)} · ${f.number(sale.total_amount, "amount")} · ${
         sale.completed_at
-          ? new Date(sale.completed_at).toLocaleDateString()
-          : "Date unavailable"
+          ? f.dateTime(new Date(sale.completed_at), "date")
+          : t("dateUnavailable")
       }`,
       href: "/sales",
       keywords: `${sale.sale_number} ${sale.payment_method}`.toLowerCase(),
@@ -83,7 +87,7 @@ export async function getGlobalSearchData(
         supplier.contact_person ||
         supplier.phone ||
         supplier.email ||
-        (supplier.is_active ? "Active supplier" : "Inactive supplier"),
+        t(supplier.is_active ? "activeSupplier" : "inactiveSupplier"),
       href: "/suppliers",
       keywords: [
         supplier.name,
@@ -99,7 +103,7 @@ export async function getGlobalSearchData(
       id: purchase.id,
       type: "purchase" as const,
       title: purchase.order_number,
-      description: `${purchase.status === "received" ? "Delivered" : purchase.status} · ${purchase.total_amount.toFixed(2)}`,
+      description: `${t(purchaseStatusKey[purchase.status])} · ${f.number(purchase.total_amount, "amount")}`,
       href: "/purchases",
       keywords: `${purchase.order_number} ${purchase.status}`.toLowerCase(),
     })),

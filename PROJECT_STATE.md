@@ -1,8 +1,13 @@
 # Project State
 
-Last updated: December 4, 2026.
+Last updated: December 5, 2026.
 
 ## Current Phase
+
+Language selector appearance update: the sign-in, recovery, and signed-in
+headers use the shared dropdown style with a language icon.
+
+Darman supports English, Afghan Farsi (Dari), and Pashto through next-intl. Staff can switch languages on sign-in, recovery, and signed-in screens. The browser remembers the selection. Dari and Pashto use right-to-left layouts. Dates keep the Gregorian calendar, and displayed times use Kabul time.
 
 Settings layout update: removed an empty desktop users table column and constrained the action column so the Edit button sits at the right edge.
 
@@ -34,6 +39,7 @@ The core single-branch Pharmacy Management System MVP is feature-complete and re
 
 ## Completed Work
 
+- Translated screens, printed and downloadable receipts, and CSV/PDF reports. CSV amounts and dates retain machine-readable formatting. Arabic-script PDF text uses browser shaping and is rendered as an image.
 - Dialogs stay open when clicking outside or pressing Escape; use their buttons to close them.
 - Role-based authentication and access for Admin, Pharmacist, and Cashier.
 - Medicine catalog, category management, batch-aware inventory, low-stock, and expiry warnings.
@@ -119,12 +125,18 @@ Current and maintained:
 
 ## Known Issues and Constraints
 
+- Fluent review of Dari and Pashto pharmacy terminology and a live Supabase recovery email check remain release requirements. Supabase recovery email text comes from the existing Supabase template.
 - Production deployment remains conditional on completing the release checklist with separate Admin, Pharmacist, and Cashier accounts.
 - Reports are client-aggregated from RLS-protected operational data; high-volume deployments may need server/database reporting and pagination.
 - No automated test suite is currently configured; validation relies on lint, type-checking, production builds, and the manual QA checklist.
 - The application targets browsers supported by Next.js 16. Extremely old browsers and obsolete embedded webviews cannot be guaranteed; use a current Chrome, Edge, Firefox, or Safari release.
 
 ## Latest Test and Build Status
+
+Language selector update: lint, typecheck, and production build passed. Mobile browser checks
+covered English, Dari, Pashto, and language persistence on password recovery.
+
+Localization verification passed on December 5, 2026. Commands included `npm run lint`, `npm run typecheck`, `npm run build`, `npm run test:i18n`, and the account schema check. Chrome verification with a local Supabase fixture covered language persistence, desktop and mobile layouts, role access, recovery callbacks, retaining an in-progress sale, and localized receipt and report exports. This feature needs no database migration or new environment variable.
 
 Settings layout update: lint, typecheck, and production build passed on December 4, 2026; signed-in visual verification is pending.
 
@@ -154,6 +166,8 @@ Passed on August 4, 2026:
 - `git diff --check`
 
 ## Next Recommended Step
+
+Have fluent Dari and Pashto speakers review the localized workflows and exports. On staging, verify a real password recovery email and check a printed receipt in both languages.
 
 Configure Supabase recovery redirects and email delivery, then test recovery with a real staff account.
 

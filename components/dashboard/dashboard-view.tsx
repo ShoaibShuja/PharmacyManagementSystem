@@ -1,5 +1,7 @@
 "use client";
 
+import { useDisplayFormatter } from "@/i18n/use-display-formatter";
+import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import {
   AlertTriangle,
@@ -61,19 +63,6 @@ const SalesTrendChart = dynamic(
 );
 
 const DAY_IN_MS = 86_400_000;
-const dateFormatter = new Intl.DateTimeFormat("en", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
-const dateTimeFormatter = new Intl.DateTimeFormat("en", {
-  month: "short",
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-});
-
 type ExpiryWindow = 30 | 60 | 90;
 
 function startOfToday() {
@@ -148,7 +137,9 @@ function buildInventoryAlerts(
   return { lowStockAlerts, expiryAlerts };
 }
 
-function buildTrend(sales: DashboardSale[]) {
+const weekdays = ["sundayShort", "mondayShort", "tuesdayShort", "wednesdayShort", "thursdayShort", "fridayShort", "saturdayShort"];
+
+function buildTrend(sales: DashboardSale[], t: (key: string) => string) {
   const today = startOfToday();
   const points = new Map<string, SalesTrendPoint>();
 
@@ -157,7 +148,7 @@ function buildTrend(sales: DashboardSale[]) {
     const key = dateKey(date);
     points.set(key, {
       date: key,
-      label: date.toLocaleDateString("en", { weekday: "short" }),
+      label: t(weekdays[date.getDay()]),
       total: 0,
       transactions: 0,
     });
@@ -175,6 +166,8 @@ function buildTrend(sales: DashboardSale[]) {
 }
 
 export function DashboardView({ role }: { role: AppRole }) {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   const isCashier = role === "cashier";
   const [expiryWindow, setExpiryWindow] = useState<ExpiryWindow>(30);
   const dashboardQuery = useQuery({
@@ -188,7 +181,7 @@ export function DashboardView({ role }: { role: AppRole }) {
       dashboardQuery.data.medicines,
       dashboardQuery.data.batches,
     );
-    const trend = buildTrend(dashboardQuery.data.trendSales);
+    const trend = buildTrend(dashboardQuery.data.trendSales, t);
     const today = trend[trend.length - 1];
 
     return {
@@ -197,17 +190,18 @@ export function DashboardView({ role }: { role: AppRole }) {
       todaySales: today?.total ?? 0,
       todayTransactions: today?.transactions ?? 0,
     };
-  }, [dashboardQuery.data]);
+  }, [dashboardQuery.data, t]);
 
   if (dashboardQuery.isLoading) return <LoadingState />;
 
   if (dashboardQuery.isError || !dashboardQuery.data || !derived) {
     return (
       <ErrorState
-        title="Dashboard could not be loaded"
+        title={t("dashboardCouldNotBeLoaded")}
         message={getUserErrorMessage(
+          t,
           dashboardQuery.error,
-          "The dashboard data is unavailable.",
+          t("theDashboardDataIsUnavailable"),
         )}
         onRetry={() => dashboardQuery.refetch()}
       />
@@ -225,17 +219,17 @@ export function DashboardView({ role }: { role: AppRole }) {
       <div className="relative space-y-6 rounded-[1.45rem] bg-background/80 p-3 sm:p-4">
         <div className="rounded-2xl border border-primary/15 bg-card px-5 py-5 shadow-[0_14px_38px_-28px_oklch(0.25_0.08_165_/_0.52)] sm:px-6">
           <PageHeader
-            title={isCashier ? "Sales dashboard" : "Dashboard"}
+            title={isCashier ? t("salesDashboard") : t("dashboard")}
             description={
               isCashier
-                ? "Your sales activity and quick medicine availability overview."
-                : "Daily sales, stock alerts, and expiry risks in one place."
+                ? t("yourSalesActivityAndQuickMedicineAvailability")
+                : t("dailySalesStockAlertsAndExpiryRisks")
             }
             action={
               <Button asChild className="shadow-sm shadow-primary/25">
                 <Link href="/sales">
                   <ShoppingCart className="size-4" />
-                  {isCashier ? "Start new sale" : "Open sales"}
+                  {isCashier ? t("startNewSale") : t("openSales")}
                 </Link>
               </Button>
             }
@@ -250,47 +244,47 @@ export function DashboardView({ role }: { role: AppRole }) {
         >
         <MetricCard
           icon={CircleDollarSign}
-          label="Today's sales"
-          value={`${data.currencyCode} ${derived.todaySales.toFixed(2)}`}
-          helper={`${derived.todayTransactions} completed transaction${derived.todayTransactions === 1 ? "" : "s"}`}
+          label={t("todaySSales")}
+          value={`${data.currencyCode} ${f.number(derived.todaySales, "amount")}`}
+          helper={t("completedTransactionCount", { count: derived.todayTransactions })}
           tone="primary"
         />
         {isCashier ? (
           <MetricCard
             icon={ReceiptText}
-            label="Recent sales"
-            value={`${data.recentSales.length}`}
-            helper="Your latest completed sales"
+            label={t("recentSales")}
+            value={f.number(data.recentSales.length)}
+            helper={t("yourLatestCompletedSales")}
           />
         ) : (
           <MetricCard
             icon={Package}
-            label="Total medicines"
-            value={`${data.medicines.length}`}
-            helper="Active catalog items"
+            label={t("totalMedicines")}
+            value={f.number(data.medicines.length)}
+            helper={t("activeCatalogItems")}
           />
         )}
         {isCashier ? (
           <MetricCard
             icon={Package}
-            label="Medicine catalog"
-            value={`${data.medicines.length}`}
-            helper="Active medicines available to search"
+            label={t("medicineCatalog")}
+            value={f.number(data.medicines.length)}
+            helper={t("activeMedicinesAvailableToSearch")}
           />
         ) : (
           <>
             <MetricCard
               icon={PackageX}
-              label="Low stock"
-              value={`${derived.lowStockAlerts.length}`}
-              helper="At or below reorder level"
+              label={t("lowStock")}
+              value={f.number(derived.lowStockAlerts.length)}
+              helper={t("atOrBelowReorderLevel")}
               tone={derived.lowStockAlerts.length > 0 ? "warning" : "neutral"}
             />
             <MetricCard
               icon={CalendarClock}
-              label="Expiring soon"
-              value={`${expiryAlerts.length}`}
-              helper={`Within ${expiryWindow} days`}
+              label={t("expiringSoon")}
+              value={f.number(expiryAlerts.length)}
+              helper={t("withinDays", { v0: expiryWindow })}
               tone={expiryAlerts.length > 0 ? "danger" : "neutral"}
             />
           </>
@@ -306,11 +300,11 @@ export function DashboardView({ role }: { role: AppRole }) {
 
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(20rem,0.75fr)]">
         <SectionCard
-          title="Sales trend"
+          title={t("salesTrend")}
           description={
             isCashier
-              ? "Your completed sales over the last seven days."
-              : "Completed pharmacy sales over the last seven days."
+              ? t("yourCompletedSalesOverTheLastSeven")
+              : t("completedPharmacySalesOverTheLastSeven")
           }
         >
           {hasSales ? (
@@ -321,8 +315,8 @@ export function DashboardView({ role }: { role: AppRole }) {
           ) : (
             <CompactEmptyState
               icon={CircleDollarSign}
-              title="No completed sales yet"
-              description="The sales trend will appear after the first completed sale."
+              title={t("noCompletedSalesYet")}
+              description={t("theSalesTrendWillAppearAfterThe")}
             />
           )}
         </SectionCard>
@@ -347,14 +341,14 @@ export function DashboardView({ role }: { role: AppRole }) {
           <Card className="border-primary/15 bg-card shadow-[0_14px_38px_-30px_oklch(0.25_0.08_165_/_0.5)]">
             <CardContent className="flex flex-col items-start justify-between gap-4 p-5 sm:flex-row sm:items-center">
               <div>
-                <p className="font-semibold">Need to check availability?</p>
+                <p className="font-semibold">{t("needToCheckAvailability")}</p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Search medicines, stock quantities, batches, and expiry dates.
+                  {t("searchMedicinesStockQuantitiesBatchesAndExpiry")}
                 </p>
               </div>
               <Button asChild variant="outline" className="bg-background">
                 <Link href="/medicines">
-                  Open medicine lookup
+                  {t("openMedicineLookup")}
                   <ArrowRight className="size-4" />
                 </Link>
               </Button>
@@ -424,6 +418,7 @@ function NotificationPanel({
   lowStockCount: number;
   expiryCount: number;
 }) {
+  const t = useTranslations();
   const total = lowStockCount + expiryCount;
 
   return (
@@ -450,17 +445,17 @@ function NotificationPanel({
           <div>
             <p className="font-semibold">
               {total > 0
-                ? `${total} inventory alert${total === 1 ? "" : "s"} need attention`
-                : "No inventory alerts"}
+                ? t("inventoryAlertCount", { count: total })
+                : t("noInventoryAlerts")}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
               {total > 0
-                ? `${lowStockCount} low-stock and ${expiryCount} expiry warning${expiryCount === 1 ? "" : "s"}.`
-                : "Stock levels and expiry dates are within the selected limits."}
+                ? t("inventoryAlertSummary", { low: lowStockCount, expiry: expiryCount })
+                : t("stockLevelsAndExpiryDatesAreWithin")}
             </p>
           </div>
           <Button asChild variant="outline" size="sm">
-            <Link href="/medicines">Review medicines</Link>
+            <Link href="/medicines">{t("reviewMedicines")}</Link>
           </Button>
         </div>
       </CardContent>
@@ -502,16 +497,18 @@ function RecentSalesCard({
   currencyCode: string;
   isCashier: boolean;
 }) {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   return (
     <SectionCard
-      title="Recent sales"
+      title={t("recentSales")}
       description={
-        isCashier ? "Your latest completed sales." : "Latest completed transactions."
+        isCashier ? t("yourLatestCompletedSales2") : t("latestCompletedTransactions")
       }
       action={
         <Button asChild variant="ghost" size="sm">
           <Link href="/sales">
-            View sales
+            {t("viewSales")}
             <ArrowRight className="size-4" />
           </Link>
         </Button>
@@ -520,8 +517,8 @@ function RecentSalesCard({
       {sales.length === 0 ? (
         <CompactEmptyState
           icon={ReceiptText}
-          title="No recent sales"
-          description="Completed transactions will appear here."
+          title={t("noRecentSales")}
+          description={t("completedTransactionsWillAppearHere")}
         />
       ) : (
         <div className="divide-y divide-border/70">
@@ -533,14 +530,14 @@ function RecentSalesCard({
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">{sale.sale_number}</p>
                 <p className="mt-0.5 text-xs capitalize text-muted-foreground">
-                  {sale.payment_method}
+                  {t(sale.payment_method)}
                   {sale.completed_at
-                    ? ` · ${dateTimeFormatter.format(new Date(sale.completed_at))}`
+                    ? ` · ${f.dateTime(new Date(sale.completed_at), "shortDateTime")}`
                     : ""}
                 </p>
               </div>
               <p className="whitespace-nowrap text-sm font-semibold">
-                {currencyCode} {sale.total_amount.toFixed(2)}
+                {currencyCode} {f.number(sale.total_amount, "amount")}
               </p>
             </div>
           ))}
@@ -551,26 +548,28 @@ function RecentSalesCard({
 }
 
 function LowStockCard({ alerts }: { alerts: LowStockAlert[] }) {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   return (
     <SectionCard
-      title="Low-stock items"
-      description="Active medicines at or below their reorder threshold."
-      action={<Badge variant="secondary">{alerts.length}</Badge>}
+      title={t("lowStockItems")}
+      description={t("activeMedicinesAtOrBelowTheirReorder")}
+      action={<Badge variant="secondary">{f.number(alerts.length)}</Badge>}
     >
       {alerts.length === 0 ? (
         <CompactEmptyState
           icon={PackageX}
-          title="Stock levels look good"
-          description="No active medicines are below their reorder threshold."
+          title={t("stockLevelsLookGood")}
+          description={t("noActiveMedicinesAreBelowTheirReorder")}
         />
       ) : (
         <div className="overflow-hidden rounded-xl border border-border/80 bg-background/40">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Medicine</TableHead>
-                <TableHead className="text-right">Available</TableHead>
-                <TableHead className="text-right">Reorder at</TableHead>
+                <TableHead>{t("medicine")}</TableHead>
+                <TableHead className="text-end">{t("available")}</TableHead>
+                <TableHead className="text-end">{t("reorderAt")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -586,13 +585,13 @@ function LowStockCard({ alerts }: { alerts: LowStockAlert[] }) {
                       </p>
                     ) : null}
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-end">
                     <Badge className="border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-50 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-200 dark:hover:bg-amber-500/15">
-                      {alert.saleableStock} {alert.unit}
+                      {f.number(alert.saleableStock)} {alert.unit}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-right">
-                    {alert.reorderThreshold}
+                  <TableCell className="text-end">
+                    {f.number(alert.reorderThreshold)}
                   </TableCell>
                 </TableRow>
               ))}
@@ -613,22 +612,24 @@ function ExpiryWarningsCard({
   expiryWindow: ExpiryWindow;
   onWindowChange: (window: ExpiryWindow) => void;
 }) {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   return (
     <SectionCard
-      title="Expiry warnings"
-      description="Stocked batches already expired or approaching expiry."
+      title={t("expiryWarnings")}
+      description={t("stockedBatchesAlreadyExpiredOrApproachingExpiry")}
       action={
         <Select
           value={`${expiryWindow}`}
           onValueChange={(value) => onWindowChange(Number(value) as ExpiryWindow)}
         >
-          <SelectTrigger className="w-32" aria-label="Expiry warning window">
+          <SelectTrigger className="w-32" aria-label={t("expiryWarningWindow")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="30">30 days</SelectItem>
-            <SelectItem value="60">60 days</SelectItem>
-            <SelectItem value="90">90 days</SelectItem>
+            <SelectItem value="30">{t("30Days")}</SelectItem>
+            <SelectItem value="60">{t("60Days")}</SelectItem>
+            <SelectItem value="90">{t("90Days")}</SelectItem>
           </SelectContent>
         </Select>
       }
@@ -636,17 +637,17 @@ function ExpiryWarningsCard({
       {alerts.length === 0 ? (
         <CompactEmptyState
           icon={CalendarClock}
-          title={`No expiry warnings within ${expiryWindow} days`}
-          description="Stocked batches within this window will appear here."
+          title={t("noExpiryWarningsWithinDays", { v0: expiryWindow })}
+          description={t("stockedBatchesWithinThisWindowWillAppear")}
         />
       ) : (
         <div className="overflow-hidden rounded-xl border border-border/80 bg-background/40">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Medicine / batch</TableHead>
-                <TableHead>Expiry</TableHead>
-                <TableHead className="text-right">Quantity</TableHead>
+                <TableHead>{t("medicineBatch")}</TableHead>
+                <TableHead>{t("expiry")}</TableHead>
+                <TableHead className="text-end">{t("quantity")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -655,14 +656,12 @@ function ExpiryWarningsCard({
                   <TableCell>
                     <p className="font-medium">{alert.brandName}</p>
                     <p className="text-xs text-muted-foreground">
-                      Batch {alert.batchNumber}
+                      {t("batch")} {alert.batchNumber}
                     </p>
                   </TableCell>
                   <TableCell>
                     <p>
-                      {dateFormatter.format(
-                        new Date(`${alert.expiryDate}T00:00:00Z`),
-                      )}
+                      {f.dateTime(new Date(`${alert.expiryDate}T00:00:00Z`), "dateOnly")}
                     </p>
                     <p
                       className={cn(
@@ -672,11 +671,11 @@ function ExpiryWarningsCard({
                           : "text-muted-foreground",
                       )}
                     >
-                      {getExpiryLabel(alert.daysUntilExpiry)}
+                      {getExpiryLabel(t, alert.daysUntilExpiry)}
                     </p>
                   </TableCell>
-                  <TableCell className="text-right">
-                    {alert.currentQuantity}
+                  <TableCell className="text-end">
+                    {f.number(alert.currentQuantity)}
                   </TableCell>
                 </TableRow>
               ))}
@@ -688,10 +687,10 @@ function ExpiryWarningsCard({
   );
 }
 
-function getExpiryLabel(days: number) {
-  if (days < 0) return `Expired ${Math.abs(days)} days ago`;
-  if (days === 0) return "Expires today";
-  return `${days} days remaining`;
+function getExpiryLabel(t: (key: string, values?: Record<string, string | number>) => string, days: number) {
+  if (days < 0) return t("expiredDaysAgo", { v0: Math.abs(days) });
+  if (days === 0) return t("expiresToday");
+  return t("daysRemaining", { count: days });
 }
 
 function CompactEmptyState({

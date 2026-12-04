@@ -9,32 +9,32 @@ function todayDateValue() {
 }
 
 export const purchaseOrderItemSchema = z.object({
-  medicine_id: z.string().min(1, "Select a medicine."),
+  medicine_id: z.string().min(1, "message:selectAMedicine"),
   ordered_quantity: z
     .number()
-    .int("Quantity must be a whole number.")
-    .min(1, "Quantity must be at least 1."),
-  unit_cost: z.number().min(0, "Cost price cannot be negative."),
+    .int("message:quantityMustBeAWholeNumber")
+    .min(1, "message:quantityMustBeAtLeast1"),
+  unit_cost: z.number().min(0, "message:costPriceCannotBeNegative"),
   intended_selling_price: z
     .number()
-    .min(0, "Selling price cannot be negative."),
+    .min(0, "message:sellingPriceCannotBeNegative"),
 });
 
 export const purchaseOrderSchema = z.object({
-  supplier_id: z.string().min(1, "Select a supplier."),
+  supplier_id: z.string().min(1, "message:selectASupplier"),
   expected_date: z
     .string()
     .refine(
       (value) => value.length === 0 || value >= todayDateValue(),
-      "Expected date cannot be in the past.",
+      "message:expectedDateCannotBeInThePast",
     ),
   notes: z.string().trim().max(1000),
   items: z
     .array(purchaseOrderItemSchema)
-    .min(1, "Add at least one medicine.")
+    .min(1, "message:addAtLeastOneMedicine")
     .refine(
       (items) => new Set(items.map((item) => item.medicine_id)).size === items.length,
-      "Each medicine can appear only once.",
+      "message:eachMedicineCanAppearOnlyOnce",
     ),
 });
 
@@ -46,18 +46,18 @@ export const purchaseDeliverySchema = z.object({
         batch_number: z
           .string()
           .trim()
-          .min(1, "Batch number is required.")
+          .min(1, "message:batchNumberIsRequired")
           .max(120),
         expiry_date: z
           .string()
-          .min(1, "Expiry date is required.")
+          .min(1, "message:expiryDateIsRequired")
           .refine(
             (value) => value >= todayDateValue(),
-            "Expiry date cannot be in the past.",
+            "message:expiryDateCannotBeInThePast",
           ),
       }),
     )
-    .min(1, "Delivery details are required."),
+    .min(1, "message:deliveryDetailsAreRequired"),
 });
 
 export type PurchaseOrderFormValues = z.infer<typeof purchaseOrderSchema>;

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LoaderCircle, Plus } from "lucide-react";
@@ -17,7 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { getUserErrorMessage } from "@/lib/errors";
+import { getUserErrorMessage, getValidationMessage } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/client";
 import {
   Select,
@@ -88,6 +89,7 @@ export function MedicineFormDialog({
   onAddCategory,
   onSubmit,
 }: MedicineFormDialogProps) {
+  const t = useTranslations();
   const queryClient = useQueryClient();
   const [unitOpen, setUnitOpen] = useState(false);
   const [unitName, setUnitName] = useState("");
@@ -116,9 +118,9 @@ export function MedicineFormDialog({
       await queryClient.invalidateQueries({ queryKey: ["medicine-units"] });
       form.setValue("unit", name, { shouldValidate: true });
       setUnitOpen(false);
-      toast.success("Unit added.");
+      toast.success(t("unitAdded"));
     },
-    onError: (error) => toast.error(getUserErrorMessage(error)),
+    onError: (error) => toast.error(getUserErrorMessage(t, error)),
   });
 
   useEffect(() => {
@@ -132,10 +134,9 @@ export function MedicineFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{medicine ? "Edit medicine" : "Add medicine"}</DialogTitle>
+          <DialogTitle>{medicine ? t("editMedicine") : t("addMedicine")}</DialogTitle>
           <DialogDescription>
-            Save the catalog details and default prices. Stock is received in
-            batches through inventory workflows.
+            {t("saveTheCatalogDetailsAndDefaultPrices")}
           </DialogDescription>
         </DialogHeader>
 
@@ -146,47 +147,47 @@ export function MedicineFormDialog({
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField
-              label="Brand name"
+              label={t("brandName")}
               error={form.formState.errors.brand_name?.message}
             >
               <Input
                 autoFocus
-                aria-label="Brand name"
-                placeholder="Example: Panadol"
+                aria-label={t("brandName")}
+                placeholder={t("examplePanadol")}
                 {...form.register("brand_name")}
               />
             </FormField>
             <FormField
-              label="Generic name"
+              label={t("genericName")}
               error={form.formState.errors.generic_name?.message}
             >
               <Input
-                aria-label="Generic name"
-                placeholder="Example: Paracetamol"
+                aria-label={t("genericName")}
+                placeholder={t("exampleParacetamol")}
                 {...form.register("generic_name")}
               />
             </FormField>
             <FormField
-              label="Dosage form"
+              label={t("dosageForm")}
               error={form.formState.errors.dosage_form?.message}
             >
               <Input
-                aria-label="Dosage form"
-                placeholder="Tablet, syrup, cream"
+                aria-label={t("dosageForm")}
+                placeholder={t("tabletSyrupCream")}
                 {...form.register("dosage_form")}
               />
             </FormField>
             <FormField
-              label="Strength"
+              label={t("strength")}
               error={form.formState.errors.strength?.message}
             >
               <Input
-                aria-label="Strength"
-                placeholder="Example: 500 mg"
+                aria-label={t("strength")}
+                placeholder={t("example500Mg")}
                 {...form.register("strength")}
               />
             </FormField>
-            <FormField label="Category">
+            <FormField label={t("category")}>
               <div className="flex min-w-0 gap-2">
                 <Controller
                   control={form.control}
@@ -198,11 +199,11 @@ export function MedicineFormDialog({
                         field.onChange(value === "none" ? "" : value)
                       }
                     >
-                      <SelectTrigger aria-label="Category">
-                        <SelectValue placeholder="No category" />
+                      <SelectTrigger aria-label={t("category")}>
+                        <SelectValue placeholder={t("noCategory")} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="none">No category</SelectItem>
+                        <SelectItem value="none">{t("noCategory")}</SelectItem>
                         {categories
                           .filter((category) => category.is_active)
                           .map((category) => (
@@ -220,19 +221,19 @@ export function MedicineFormDialog({
                   size="icon"
                   className="shrink-0"
                   onClick={onAddCategory}
-                  aria-label="Add category"
-                  title="Add category"
+                  aria-label={t("addCategory")}
+                  title={t("addCategory")}
                 >
                   <Plus className="size-4" />
                 </Button>
               </div>
             </FormField>
-            <FormField label="Unit" error={form.formState.errors.unit?.message}>
+            <FormField label={t("unit")} error={form.formState.errors.unit?.message}>
               <div className="flex min-w-0 gap-2">
                 <Controller control={form.control} name="unit" render={({ field }) => (
                   <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger aria-label="Unit" aria-invalid={!!form.formState.errors.unit}>
-                      <SelectValue placeholder="Select unit" />
+                    <SelectTrigger aria-label={t("unit")} aria-invalid={!!form.formState.errors.unit}>
+                      <SelectValue placeholder={t("selectUnit")} />
                     </SelectTrigger>
                     <SelectContent>
                       {Array.from(new Set([...(unitsQuery.data ?? []), field.value].filter(Boolean))).sort().map((unit) => (
@@ -242,38 +243,40 @@ export function MedicineFormDialog({
                   </Select>
                 )} />
                 <Button type="button" variant="outline" size="icon" className="shrink-0"
-                  aria-label="Add unit" title="Add unit"
+                  aria-label={t("addUnit")} title={t("addUnit")}
                   onClick={() => { setUnitName(""); setUnitError(""); setUnitOpen(true); }}>
                   <Plus className="size-4" />
                 </Button>
               </div>
               {unitsQuery.isError ? (
-                <p className="text-xs text-destructive">Could not load units. <button type="button" className="underline" onClick={() => unitsQuery.refetch()}>Try again</button></p>
+                <p className="text-xs text-destructive">{t("couldNotLoadUnits")} <button type="button" className="underline" onClick={() => unitsQuery.refetch()}>{t("tryAgain")}</button></p>
               ) : null}
             </FormField>
             <FormField label="SKU" error={form.formState.errors.sku?.message}>
               <Input
                 aria-label="SKU"
-                placeholder="Optional internal code"
+                dir="ltr"
+                placeholder={t("optionalInternalCode")}
                 {...form.register("sku")}
               />
             </FormField>
             <FormField
-              label="Barcode"
+              label={t("barcode")}
               error={form.formState.errors.barcode?.message}
             >
               <Input
-                aria-label="Barcode"
-                placeholder="Optional barcode"
+                aria-label={t("barcode")}
+                dir="ltr"
+                placeholder={t("optionalBarcode")}
                 {...form.register("barcode")}
               />
             </FormField>
             <FormField
-              label="Default cost price"
+              label={t("defaultCostPrice")}
               error={form.formState.errors.default_cost_price?.message}
             >
               <Input
-                aria-label="Default cost price"
+                aria-label={t("defaultCostPrice")}
                 type="number"
                 min="0"
                 step="0.01"
@@ -281,11 +284,11 @@ export function MedicineFormDialog({
               />
             </FormField>
             <FormField
-              label="Default selling price"
+              label={t("defaultSellingPrice")}
               error={form.formState.errors.default_selling_price?.message}
             >
               <Input
-                aria-label="Default selling price"
+                aria-label={t("defaultSellingPrice")}
                 type="number"
                 min="0"
                 step="0.01"
@@ -293,30 +296,30 @@ export function MedicineFormDialog({
               />
             </FormField>
             <FormField
-              label="Reorder threshold"
+              label={t("reorderThreshold")}
               error={form.formState.errors.reorder_threshold?.message}
-              hint="Low-stock warnings appear at or below this quantity."
+              hint={t("lowStockWarningsAppearAtOrBelow")}
             >
               <Input
-                aria-label="Reorder threshold"
+                aria-label={t("reorderThreshold")}
                 type="number"
                 min="0"
                 step="1"
                 {...form.register("reorder_threshold", { valueAsNumber: true })}
               />
             </FormField>
-            <FormField label="Status">
+            <FormField label={t("status")}>
               <Controller
                 control={form.control}
                 name="status"
                 render={({ field }) => (
                   <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger aria-label="Status">
+                    <SelectTrigger aria-label={t("status")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="active">Active</SelectItem>
-                      <SelectItem value="inactive">Inactive</SelectItem>
+                      <SelectItem value="active">{t("active")}</SelectItem>
+                      <SelectItem value="inactive">{t("inactive")}</SelectItem>
                     </SelectContent>
                   </Select>
                 )}
@@ -330,11 +333,11 @@ export function MedicineFormDialog({
               variant="outline"
               onClick={() => onOpenChange(false)}
             >
-              Cancel
+              {t("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
               {isPending ? <LoaderCircle className="size-4 animate-spin" /> : null}
-              {medicine ? "Save changes" : "Add medicine"}
+              {medicine ? t("saveChanges") : t("addMedicine")}
             </Button>
           </DialogFooter>
         </form>
@@ -343,27 +346,27 @@ export function MedicineFormDialog({
     <Dialog open={unitOpen} onOpenChange={setUnitOpen}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add unit</DialogTitle>
-          <DialogDescription>Add a unit used to count or sell medicine.</DialogDescription>
+          <DialogTitle>{t("addUnit")}</DialogTitle>
+          <DialogDescription>{t("addAUnitUsedToCountOr")}</DialogDescription>
         </DialogHeader>
         <form className="grid gap-5" onSubmit={(event) => {
           event.preventDefault();
           const result = medicineSchema.shape.unit.safeParse(unitName);
-          if (!result.success) { setUnitError(result.error.issues[0].message); return; }
+          if (!result.success) { setUnitError(getValidationMessage(t, result.error.issues[0]?.message)); return; }
           if (unitsQuery.data?.some((unit) => unit.toLowerCase() === result.data.toLowerCase())) {
-            setUnitError("This unit already exists."); return;
+            setUnitError(t("thisUnitAlreadyExists")); return;
           }
           setUnitError("");
           unitMutation.mutate(result.data);
         }}>
           <div className="grid gap-2">
-            <Label htmlFor="unit-name">Unit name</Label>
-            <Input id="unit-name" autoFocus maxLength={40} value={unitName} onChange={(event) => setUnitName(event.target.value)} aria-invalid={!!unitError} aria-describedby={unitError ? "unit-error" : undefined} placeholder="Example: vial" />
+            <Label htmlFor="unit-name">{t("unitName")}</Label>
+            <Input id="unit-name" autoFocus maxLength={40} value={unitName} onChange={(event) => setUnitName(event.target.value)} aria-invalid={!!unitError} aria-describedby={unitError ? "unit-error" : undefined} placeholder={t("exampleVial")} />
             {unitError ? <p id="unit-error" className="text-xs text-destructive">{unitError}</p> : null}
           </div>
           <DialogFooter className="gap-2">
-            <Button type="button" variant="outline" onClick={() => setUnitOpen(false)}>Cancel</Button>
-            <Button type="submit" disabled={unitMutation.isPending}>{unitMutation.isPending ? <LoaderCircle className="size-4 animate-spin" /> : null}Add unit</Button>
+            <Button type="button" variant="outline" onClick={() => setUnitOpen(false)}>{t("cancel")}</Button>
+            <Button type="submit" disabled={unitMutation.isPending}>{unitMutation.isPending ? <LoaderCircle className="size-4 animate-spin" /> : null}{t("addUnit")}</Button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -383,12 +386,13 @@ function FormField({
   hint?: string;
   children: React.ReactNode;
 }) {
+  const t = useTranslations();
   return (
     <div className="grid gap-2">
       <Label>{label}</Label>
       {children}
       {error ? (
-        <p className="text-xs text-destructive">{error}</p>
+        <p className="text-xs text-destructive">{getValidationMessage(t, error)}</p>
       ) : hint ? (
         <p className="text-xs text-muted-foreground">{hint}</p>
       ) : null}

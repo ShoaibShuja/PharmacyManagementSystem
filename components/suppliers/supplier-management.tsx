@@ -1,5 +1,7 @@
 "use client";
 
+import { useDisplayFormatter } from "@/i18n/use-display-formatter";
+import { useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Building2,
@@ -56,6 +58,8 @@ type StatusFilter = "active" | "inactive" | "all";
 type SortOption = "name" | "orders" | "value";
 
 export function SupplierManagement() {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
   const [search, setSearch] = useState(() => searchParams.get("search") ?? "");
@@ -96,11 +100,11 @@ export function SupplierManagement() {
         queryClient.invalidateQueries({ queryKey: ["reports"] }),
         queryClient.invalidateQueries({ queryKey: ["global-search"] }),
       ]);
-      toast.success(editingSupplier ? "Supplier updated." : "Supplier added.");
+      toast.success(editingSupplier ? t("supplierUpdated") : t("supplierAdded"));
       setFormOpen(false);
       setEditingSupplier(null);
     },
-    onError: (error) => toast.error(getUserErrorMessage(error)),
+    onError: (error) => toast.error(getUserErrorMessage(t, error)),
   });
 
   const filteredSuppliers = useMemo(() => {
@@ -134,10 +138,11 @@ export function SupplierManagement() {
   if (suppliersQuery.isError || !suppliersQuery.data) {
     return (
       <ErrorState
-        title="Suppliers could not be loaded"
+        title={t("suppliersCouldNotBeLoaded")}
         message={getUserErrorMessage(
+          t,
           suppliersQuery.error,
-          "Supplier data is unavailable.",
+          t("supplierDataIsUnavailable"),
         )}
         onRetry={() => suppliersQuery.refetch()}
       />
@@ -164,22 +169,22 @@ export function SupplierManagement() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Suppliers"
-        description="Manage supplier contacts and review their purchase history."
+        title={t("suppliers")}
+        description={t("manageSupplierContactsAndReviewTheirPurchase")}
         action={
           <Button onClick={openAdd}>
             <Plus className="size-4" />
-            Add supplier
+            {t("addSupplier")}
           </Button>
         }
       />
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <Summary icon={UsersRound} label="Active suppliers" value={activeCount} />
-        <Summary icon={ShoppingBag} label="Purchase orders" value={totalOrders} />
+        <Summary icon={UsersRound} label={t("activeSuppliers")} value={activeCount} />
+        <Summary icon={ShoppingBag} label={t("purchaseOrders2")} value={totalOrders} />
         <Summary
           icon={Building2}
-          label="Suppliers on file"
+          label={t("suppliersOnFile")}
           value={suppliers.length}
         />
       </div>
@@ -193,8 +198,8 @@ export function SupplierManagement() {
                 setSearch(value);
                 setPage(1);
               }}
-              placeholder="Search supplier, contact, phone, or email"
-              label="Search suppliers"
+              placeholder={t("searchSupplierContactPhoneOrEmail")}
+              label={t("searchSuppliers")}
             />
             <Select
               value={statusFilter}
@@ -203,13 +208,13 @@ export function SupplierManagement() {
                 setPage(1);
               }}
             >
-              <SelectTrigger aria-label="Supplier status filter">
+              <SelectTrigger aria-label={t("supplierStatusFilter")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="inactive">Inactive</SelectItem>
-                <SelectItem value="all">All statuses</SelectItem>
+                <SelectItem value="active">{t("active")}</SelectItem>
+                <SelectItem value="inactive">{t("inactive")}</SelectItem>
+                <SelectItem value="all">{t("allStatuses")}</SelectItem>
               </SelectContent>
             </Select>
             <Select
@@ -219,13 +224,13 @@ export function SupplierManagement() {
                 setPage(1);
               }}
             >
-              <SelectTrigger aria-label="Sort suppliers">
+              <SelectTrigger aria-label={t("sortSuppliers")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="name">Name A–Z</SelectItem>
-                <SelectItem value="orders">Most orders</SelectItem>
-                <SelectItem value="value">Highest delivered value</SelectItem>
+                <SelectItem value="name">{t("nameAZ")}</SelectItem>
+                <SelectItem value="orders">{t("mostOrders")}</SelectItem>
+                <SelectItem value="value">{t("highestDeliveredValue")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -233,17 +238,17 @@ export function SupplierManagement() {
           {filteredSuppliers.length === 0 ? (
             <div className="p-6">
               <EmptyState
-                title={suppliers.length === 0 ? "No suppliers yet" : "No suppliers found"}
+                title={suppliers.length === 0 ? t("noSuppliersYet") : t("noSuppliersFound")}
                 description={
                   suppliers.length === 0
-                    ? "Add a supplier before creating a purchase order."
-                    : "Try another search or status filter."
+                    ? t("addASupplierBeforeCreatingAPurchase")
+                    : t("tryAnotherSearchOrStatusFilter")
                 }
                 action={
                   suppliers.length === 0 ? (
                     <Button onClick={openAdd}>
                       <Plus className="size-4" />
-                      Add supplier
+                      {t("addSupplier")}
                     </Button>
                   ) : null
                 }
@@ -255,11 +260,11 @@ export function SupplierManagement() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Supplier</TableHead>
-                      <TableHead>Contact</TableHead>
-                      <TableHead>Orders</TableHead>
-                      <TableHead className="text-right">Delivered value</TableHead>
-                      <TableHead className="w-32 text-right">Actions</TableHead>
+                      <TableHead>{t("supplier")}</TableHead>
+                      <TableHead>{t("contact")}</TableHead>
+                      <TableHead>{t("orders")}</TableHead>
+                      <TableHead className="text-end">{t("deliveredValue")}</TableHead>
+                      <TableHead className="w-32 text-end">{t("actions")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -280,27 +285,27 @@ export function SupplierManagement() {
                             <Badge
                               variant={supplier.is_active ? "secondary" : "outline"}
                             >
-                              {supplier.is_active ? "Active" : "Inactive"}
+                              {supplier.is_active ? t("active") : t("inactive")}
                             </Badge>
                           </div>
                         </TableCell>
                         <TableCell>
-                          <p>{supplier.contact_person || "No contact person"}</p>
+                          <p>{supplier.contact_person || t("noContactPerson")}</p>
                           <p className="text-xs text-muted-foreground">
-                            {supplier.phone || supplier.email || "No contact details"}
+                            {supplier.phone || supplier.email || t("noContactDetails")}
                           </p>
                         </TableCell>
-                        <TableCell>{supplier.purchaseCount}</TableCell>
-                        <TableCell className="text-right font-medium">
-                          {currencyCode} {supplier.totalPurchased.toFixed(2)}
+                        <TableCell>{f.number(supplier.purchaseCount)}</TableCell>
+                        <TableCell className="text-end font-medium">
+                          {currencyCode} {f.number(supplier.totalPurchased, "amount")}
                         </TableCell>
                         <TableCell>
                           <div className="flex justify-end gap-1">
                             <Button
                               variant="ghost"
                               size="icon"
-                              aria-label={`View ${supplier.name}`}
-                              title="View supplier"
+                              aria-label={t("view", { v0: supplier.name })}
+                              title={t("viewSupplier")}
                               onClick={() => setDetailsSupplier(supplier)}
                             >
                               <Eye className="size-4" />
@@ -308,8 +313,8 @@ export function SupplierManagement() {
                             <Button
                               variant="ghost"
                               size="icon"
-                              aria-label={`Edit ${supplier.name}`}
-                              title="Edit supplier"
+                              aria-label={t("edit", { v0: supplier.name })}
+                              title={t("editSupplier")}
                               onClick={() => openEdit(supplier)}
                             >
                               <Pencil className="size-4" />
@@ -326,26 +331,26 @@ export function SupplierManagement() {
                   <button
                     type="button"
                     key={supplier.id}
-                    className="w-full p-4 text-left hover:bg-muted/40"
+                    className="w-full p-4 text-start hover:bg-muted/40"
                     onClick={() => setDetailsSupplier(supplier)}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className="font-semibold">{supplier.name}</p>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          {supplier.contact_person || supplier.phone || "No contact details"}
+                          {supplier.contact_person || supplier.phone || t("noContactDetails")}
                         </p>
                       </div>
                       <Badge variant={supplier.is_active ? "secondary" : "outline"}>
-                        {supplier.is_active ? "Active" : "Inactive"}
+                        {supplier.is_active ? t("active") : t("inactive")}
                       </Badge>
                     </div>
                     <div className="mt-4 flex justify-between text-sm">
                       <span className="text-muted-foreground">
-                        {supplier.purchaseCount} orders
+                        {t("orderCount", { count: supplier.purchaseCount })}
                       </span>
                       <span className="font-medium">
-                        {currencyCode} {supplier.totalPurchased.toFixed(2)}
+                        {currencyCode} {f.number(supplier.totalPurchased, "amount")}
                       </span>
                     </div>
                   </button>
@@ -355,7 +360,6 @@ export function SupplierManagement() {
                 page={paginatedSuppliers.page}
                 pageSize={pageSize}
                 totalItems={filteredSuppliers.length}
-                itemLabel="suppliers"
                 onPageChange={setPage}
                 onPageSizeChange={(value) => {
                   setPageSize(value);
@@ -398,13 +402,14 @@ function Summary({
   label: string;
   value: number;
 }) {
+  const f = useDisplayFormatter();
   return (
     <div className="flex items-center gap-4 rounded-xl border bg-card p-4 shadow-sm">
       <div className="grid size-10 place-items-center rounded-lg bg-primary/10 text-primary">
         <Icon className="size-5" />
       </div>
       <div>
-        <p className="text-2xl font-semibold tracking-tight">{value}</p>
+        <p className="text-2xl font-semibold tracking-tight">{f.number(value)}</p>
         <p className="text-xs text-muted-foreground">{label}</p>
       </div>
     </div>

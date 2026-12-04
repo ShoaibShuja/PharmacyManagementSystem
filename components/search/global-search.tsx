@@ -1,5 +1,7 @@
 "use client";
 
+import { useDisplayFormatter } from "@/i18n/use-display-formatter";
+import { useLocale, useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import {
   Package,
@@ -31,21 +33,24 @@ const resultIcons = {
 };
 
 const resultLabels = {
-  medicine: "Medicine",
-  sale: "Sale",
-  supplier: "Supplier",
-  purchase: "Purchase order",
+  medicine: "medicine",
+  sale: "sale",
+  supplier: "supplier",
+  purchase: "purchaseOrder",
 };
 
 export function GlobalSearch({ role }: { role: AppRole }) {
+  const t = useTranslations();
+  const f = useDisplayFormatter();
+  const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search);
   const searchQuery = useQuery({
-    queryKey: ["global-search", role],
-    queryFn: () => getGlobalSearchData(role),
+    queryKey: ["global-search", role, locale],
+    queryFn: () => getGlobalSearchData(role, t, f),
     enabled: open,
     staleTime: 60_000,
   });
@@ -80,10 +85,10 @@ export function GlobalSearch({ role }: { role: AppRole }) {
         variant="outline"
         className="h-9 w-9 px-0 sm:w-64 sm:justify-start sm:px-3 sm:text-muted-foreground"
         onClick={() => setOpen(true)}
-        aria-label="Search pharmacy records"
+        aria-label={t("searchPharmacyRecords")}
       >
         <Search className="size-4" />
-        <span className="hidden sm:inline">Search medicines, sales, and more</span>
+        <span className="hidden sm:inline">{t("searchMedicinesSalesAndMore")}</span>
       </Button>
       <Dialog
         open={open}
@@ -94,34 +99,33 @@ export function GlobalSearch({ role }: { role: AppRole }) {
       >
         <DialogContent className="max-h-[85vh] overflow-hidden p-0 sm:max-w-2xl">
           <DialogHeader className="border-b p-5 pb-4">
-            <DialogTitle>Search pharmacy records</DialogTitle>
+            <DialogTitle>{t("searchPharmacyRecords")}</DialogTitle>
             <DialogDescription>
-              Find medicines and sales
-              {role === "cashier" ? "." : ", suppliers, and purchase orders."}
+              {t(role === "cashier" ? "findMedicinesAndSalesFull" : "findAllRecords")}
             </DialogDescription>
           </DialogHeader>
           <div className="px-5 pt-4">
             <ListSearchInput
               value={search}
               onChange={setSearch}
-              placeholder="Type at least 2 characters"
-              label="Global search"
+              placeholder={t("typeAtLeast2Characters")}
+              label={t("globalSearch")}
             />
           </div>
           <div className="min-h-64 overflow-y-auto p-5 pt-4">
             {searchQuery.isError ? (
               <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-                Search records could not be loaded. Try again.
+                {t("searchRecordsCouldNotBeLoadedTry")}
               </p>
             ) : deferredSearch.trim().length < 2 ? (
               <SearchHint role={role} />
             ) : searchQuery.isLoading ? (
               <p className="py-10 text-center text-sm text-muted-foreground">
-                Searching records...
+                {t("searchingRecords")}
               </p>
             ) : results.length === 0 ? (
               <p className="py-10 text-center text-sm text-muted-foreground">
-                No matching records found. Try a name, number, barcode, or phone.
+                {t("noMatchingRecordsFoundTryAName")}
               </p>
             ) : (
               <div className="space-y-1">
@@ -131,7 +135,7 @@ export function GlobalSearch({ role }: { role: AppRole }) {
                     <button
                       type="button"
                       key={`${result.type}-${result.id}`}
-                      className="flex w-full items-start gap-3 rounded-lg p-3 text-left hover:bg-muted"
+                      className="flex w-full items-start gap-3 rounded-lg p-3 text-start hover:bg-muted"
                       onClick={() => openResult(result)}
                     >
                       <div className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
@@ -139,9 +143,9 @@ export function GlobalSearch({ role }: { role: AppRole }) {
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-3">
-                          <p className="truncate font-medium">{result.title}</p>
+                          <p className="truncate font-medium"><bdi>{result.title}</bdi></p>
                           <span className="shrink-0 text-xs text-muted-foreground">
-                            {resultLabels[result.type]}
+                            {t(resultLabels[result.type])}
                           </span>
                         </div>
                         <p className="mt-1 truncate text-xs text-muted-foreground">
@@ -161,13 +165,13 @@ export function GlobalSearch({ role }: { role: AppRole }) {
 }
 
 function SearchHint({ role }: { role: AppRole }) {
+  const t = useTranslations();
   return (
     <div className="rounded-xl border border-dashed p-6 text-center">
       <Search className="mx-auto size-7 text-muted-foreground" />
-      <p className="mt-3 text-sm font-medium">Start typing to search</p>
+      <p className="mt-3 text-sm font-medium">{t("startTypingToSearch")}</p>
       <p className="mt-1 text-xs text-muted-foreground">
-        Use a medicine name, barcode, sale number
-        {role === "cashier" ? "." : ", supplier, phone, or order number."}
+        {t(role === "cashier" ? "searchCashierHint" : "searchStaffHint")}
       </p>
     </div>
   );

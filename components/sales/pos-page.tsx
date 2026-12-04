@@ -1,5 +1,7 @@
 "use client";
 
+import { useDisplayFormatter } from "@/i18n/use-display-formatter";
+import { useTranslations } from "next-intl";
 import {
   useMutation,
   useQuery,
@@ -83,17 +85,11 @@ import { cn } from "@/lib/utils";
 
 const posQueryKey = ["sales-pos"] as const;
 const salesHistoryQueryKey = ["sales-history"] as const;
-const dateTimeFormatter = new Intl.DateTimeFormat("en", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-});
-
 type View = "pos" | "history";
 
 export function PosPage({ role }: { role: AppRole }) {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   const searchParams = useSearchParams();
   const initialRecordSearch = searchParams.get("search") ?? "";
   const queryClient = useQueryClient();
@@ -153,11 +149,11 @@ export function PosPage({ role }: { role: AppRole }) {
         queryClient.invalidateQueries({ queryKey: ["reports"] }),
         queryClient.invalidateQueries({ queryKey: ["global-search"] }),
       ]);
-      toast.success(`Sale ${completedReceipt.sale_number} completed.`);
+      toast.success(t("saleCompleted", { v0: completedReceipt.sale_number }));
     },
     onError: (error) => {
       toast.error(
-        getUserErrorMessage(error, "The sale could not be completed."),
+        getUserErrorMessage(t, error, t("theSaleCouldNotBeCompleted")),
       );
       posQuery.refetch();
     },
@@ -196,7 +192,7 @@ export function PosPage({ role }: { role: AppRole }) {
     const existingQuantity =
       cart.find((item) => item.medicineId === medicine.id)?.quantity ?? 0;
     if (existingQuantity >= medicine.availableStock) {
-      toast.error(`Only ${medicine.availableStock} ${medicine.unit} available.`);
+      toast.error(t("onlyAvailable", { v0: medicine.availableStock, v1: medicine.unit }));
       return false;
     }
 
@@ -207,7 +203,7 @@ export function PosPage({ role }: { role: AppRole }) {
       const nextQuantity = (existing?.quantity ?? 0) + 1;
 
       if (nextQuantity > medicine.availableStock) {
-        toast.error(`Only ${medicine.availableStock} ${medicine.unit} available.`);
+        toast.error(t("onlyAvailable", { v0: medicine.availableStock, v1: medicine.unit }));
         return currentCart;
       }
 
@@ -257,17 +253,17 @@ export function PosPage({ role }: { role: AppRole }) {
     );
 
     if (exactMatches.length === 0) {
-      toast.error("No medicine matches this barcode.");
+      toast.error(t("noMedicineMatchesThisBarcode"));
       return;
     }
     if (exactMatches.length > 1) {
-      toast.error("This barcode is assigned to more than one medicine.");
+      toast.error(t("thisBarcodeIsAssignedToMoreThan"));
       return;
     }
 
     const medicine = exactMatches[0];
     if (medicine.availableStock <= 0) {
-      toast.error(`${medicine.brand_name} has no saleable stock.`);
+      toast.error(t("noSaleableStockFor", { medicine: medicine.brand_name }));
       return;
     }
 
@@ -287,7 +283,7 @@ export function PosPage({ role }: { role: AppRole }) {
       return;
     }
     if (quantity > medicine.availableStock) {
-      toast.error(`Only ${medicine.availableStock} ${medicine.unit} available.`);
+      toast.error(t("onlyAvailable", { v0: medicine.availableStock, v1: medicine.unit }));
       return;
     }
 
@@ -314,11 +310,11 @@ export function PosPage({ role }: { role: AppRole }) {
 
   function submitSale() {
     if (cart.length === 0) {
-      toast.error("Add at least one medicine to the cart.");
+      toast.error(t("addAtLeastOneMedicineToThe"));
       return;
     }
     if (discount > subtotal) {
-      toast.error("Discount cannot be greater than the subtotal.");
+      toast.error(t("discountCannotBeGreaterThanTheSubtotal"));
       return;
     }
 
@@ -336,8 +332,8 @@ export function PosPage({ role }: { role: AppRole }) {
   if (posQuery.isError || !posQuery.data) {
     return (
       <ErrorState
-        title="Sales could not be loaded"
-        message={getUserErrorMessage(posQuery.error, "The POS is unavailable.")}
+        title={t("salesCouldNotBeLoaded")}
+        message={getUserErrorMessage(t, posQuery.error, t("thePosIsUnavailable"))}
         onRetry={() => posQuery.refetch()}
       />
     );
@@ -364,11 +360,11 @@ export function PosPage({ role }: { role: AppRole }) {
   return (
     <div className={cn("space-y-6", view === "pos" && "pb-24 xl:pb-0")}>
       <PageHeader
-        title={role === "cashier" ? "New Sale" : "Sales & POS"}
+        title={role === "cashier" ? t("newSale") : t("salesPos")}
         description={
           role === "cashier"
-            ? "Scan or search medicines, review the cart, and complete the sale."
-            : "Search medicines, build a cart, and complete a sale."
+            ? t("scanOrSearchMedicinesReviewTheCart")
+            : t("searchMedicinesBuildACartAndComplete")
         }
         action={
           <div className="flex rounded-lg border bg-card p-1">
@@ -376,13 +372,13 @@ export function PosPage({ role }: { role: AppRole }) {
               active={view === "pos"}
               onClick={showPos}
               icon={ShoppingCart}
-              label="New sale"
+              label={t("newSale2")}
             />
             <ViewButton
               active={view === "history"}
               onClick={() => setView("history")}
               icon={History}
-              label="History"
+              label={t("history")}
             />
           </div>
         }
@@ -394,19 +390,19 @@ export function PosPage({ role }: { role: AppRole }) {
             <CardContent className="p-0">
               <div className="border-b p-4">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Search className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     ref={searchInputRef}
-                    aria-label="Search saleable medicines"
-                    className="h-11 pl-9"
+                    aria-label={t("searchSaleableMedicines")}
+                    className="h-11 ps-9"
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                     onKeyDown={handleSearchKeyDown}
-                    placeholder="Search medicine, barcode, or SKU"
+                    placeholder={t("searchMedicineBarcodeOrSku")}
                   />
                 </div>
                 <p className="mt-2 text-xs text-muted-foreground">
-                  Barcode scanner: scan the exact barcode and press Enter.
+                  {t("barcodeScannerScanTheExactBarcodeAnd")}
                 </p>
               </div>
 
@@ -415,13 +411,13 @@ export function PosPage({ role }: { role: AppRole }) {
                   <PackageOpen className="size-9 text-muted-foreground" />
                   <p className="mt-4 font-semibold">
                     {medicines.length === 0
-                      ? "No medicines in the catalog"
-                      : "No saleable medicine found"}
+                      ? t("noMedicinesInTheCatalog")
+                      : t("noSaleableMedicineFound")}
                   </p>
                   <p className="mt-1 max-w-sm text-sm text-muted-foreground">
                     {medicines.length === 0
-                      ? "Add medicines and receive inventory before creating a sale."
-                      : "Try another search or confirm that stock is available and not expired."}
+                      ? t("addMedicinesAndReceiveInventoryBeforeCreating")
+                      : t("tryAnotherSearchOrConfirmThatStock")}
                   </p>
                 </div>
               ) : (
@@ -437,10 +433,10 @@ export function PosPage({ role }: { role: AppRole }) {
                       >
                         <button
                           type="button"
-                          className="w-full p-4 text-left disabled:cursor-not-allowed disabled:opacity-60"
+                          className="w-full p-4 text-start disabled:cursor-not-allowed disabled:opacity-60"
                           onClick={() => addMedicine(medicine)}
                           disabled={cartQuantity >= medicine.availableStock}
-                          aria-label={`Add ${medicine.brand_name} to sale`}
+                          aria-label={t("addToSale", { v0: medicine.brand_name })}
                         >
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
@@ -454,27 +450,27 @@ export function PosPage({ role }: { role: AppRole }) {
                             </p>
                           </div>
                           {cartQuantity > 0 ? (
-                            <Badge>{cartQuantity} in cart</Badge>
+                            <Badge>{t("countInCart", { count: cartQuantity })}</Badge>
                           ) : null}
                         </div>
                         <div className="mt-5 flex items-end justify-between gap-3">
                           <div>
                             <p className="text-xs text-muted-foreground">
-                              Available
+                              {t("available")}
                             </p>
                             <p className="text-sm font-medium">
-                              {medicine.availableStock} {medicine.unit}
+                              {f.number(medicine.availableStock)} {medicine.unit}
                             </p>
                           </div>
                           <p className="font-semibold text-primary">
                             {settings.currencyCode}{" "}
-                            {medicine.displayPrice.toFixed(2)}
+                            {f.number(medicine.displayPrice, "amount")}
                           </p>
                         </div>
                         </button>
                         <div className="flex items-center justify-between border-t bg-muted/30 px-3 py-2">
                           <span className="text-xs font-medium text-muted-foreground">
-                            Quantity
+                            {t("quantity")}
                           </span>
                           <div className="flex items-center gap-1">
                             <Button
@@ -486,7 +482,7 @@ export function PosPage({ role }: { role: AppRole }) {
                               onClick={() =>
                                 updateQuantity(medicine.id, cartQuantity - 1)
                               }
-                              aria-label={`Remove one ${medicine.brand_name} from sale`}
+                              aria-label={t("removeOneFromSale", { v0: medicine.brand_name })}
                             >
                               <Minus className="size-3.5" />
                             </Button>
@@ -494,7 +490,7 @@ export function PosPage({ role }: { role: AppRole }) {
                               className="min-w-8 text-center text-sm font-semibold tabular-nums"
                               aria-live="polite"
                             >
-                              {cartQuantity}
+                              {f.number(cartQuantity)}
                             </span>
                             <Button
                               type="button"
@@ -504,7 +500,7 @@ export function PosPage({ role }: { role: AppRole }) {
                                 cartQuantity >= medicine.availableStock
                               }
                               onClick={() => addMedicine(medicine)}
-                              aria-label={`Add one ${medicine.brand_name} to sale`}
+                              aria-label={t("addOneToSale", { v0: medicine.brand_name })}
                             >
                               <Plus className="size-3.5" />
                             </Button>
@@ -549,14 +545,14 @@ export function PosPage({ role }: { role: AppRole }) {
       )}
 
       {view === "pos" ? (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(15,23,42,0.08)] lg:left-64 xl:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(15,23,42,0.08)] lg:start-64 xl:hidden">
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
             <div className="min-w-0">
               <p className="text-xs text-muted-foreground">
-                {cartItemCount} item{cartItemCount === 1 ? "" : "s"}
+                {t("cartItemCount", { count: cartItemCount })}
               </p>
               <p className="truncate text-lg font-semibold">
-                {settings.currencyCode} {total.toFixed(2)}
+                {settings.currencyCode} {f.number(total, "amount")}
               </p>
             </div>
             <Button
@@ -564,7 +560,7 @@ export function PosPage({ role }: { role: AppRole }) {
               onClick={() => setMobileCartOpen(true)}
             >
               <ShoppingCart className="size-4" />
-              {cart.length === 0 ? "View cart" : "Checkout"}
+              {cart.length === 0 ? t("viewCart") : t("checkout")}
             </Button>
           </div>
         </div>
@@ -573,9 +569,9 @@ export function PosPage({ role }: { role: AppRole }) {
       <Dialog open={mobileCartOpen} onOpenChange={setMobileCartOpen}>
         <DialogContent className="max-h-[92vh] overflow-y-auto p-0 sm:max-w-lg xl:hidden">
           <DialogHeader className="sr-only">
-            <DialogTitle>Current sale</DialogTitle>
+            <DialogTitle>{t("currentSale")}</DialogTitle>
             <DialogDescription>
-              Review quantities, payment, discount, and total.
+              {t("reviewQuantitiesPaymentDiscountAndTotal")}
             </DialogDescription>
           </DialogHeader>
           <CartPanel
@@ -645,6 +641,8 @@ function CartPanel({
   onPaymentMethodChange: (method: "cash" | "card" | "other") => void;
   onComplete: () => void;
 }) {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   return (
     <Card
       className={cn(
@@ -654,9 +652,9 @@ function CartPanel({
     >
       <div className="flex items-center justify-between border-b px-5 py-4">
         <div>
-          <h2 className="font-semibold">Current sale</h2>
+          <h2 className="font-semibold">{t("currentSale")}</h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            {cart.length} medicine{cart.length === 1 ? "" : "s"}
+            {t("cartMedicineCount", { count: cart.length })}
           </p>
         </div>
         <ShoppingCart className="size-5 text-primary" />
@@ -665,13 +663,13 @@ function CartPanel({
         {cart.length === 0 ? (
           <div className="flex min-h-48 flex-col items-center justify-center rounded-lg border border-dashed text-center">
             <ShoppingCart className="size-8 text-muted-foreground" />
-            <p className="mt-3 text-sm font-semibold">Cart is empty</p>
+            <p className="mt-3 text-sm font-semibold">{t("cartIsEmpty")}</p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Select a medicine to add it.
+              {t("selectAMedicineToAddIt")}
             </p>
           </div>
         ) : (
-          <div className="max-h-[42vh] space-y-4 overflow-y-auto pr-1">
+          <div className="max-h-[42vh] space-y-4 overflow-y-auto pe-1">
             {cart.map((item) => (
               <div key={item.medicineId} className="rounded-lg border p-3">
                 <div className="flex items-start justify-between gap-3">
@@ -680,7 +678,7 @@ function CartPanel({
                       {item.brandName}
                     </p>
                     <p className="truncate text-xs text-muted-foreground">
-                      {item.genericName ?? `${item.availableStock} ${item.unit} available`}
+                      {item.genericName ?? t("stockAvailableWithUnit", { quantity: item.availableStock, unit: item.unit })}
                     </p>
                   </div>
                   <Button
@@ -688,8 +686,8 @@ function CartPanel({
                     size="icon"
                     className="size-8 text-muted-foreground hover:text-destructive"
                     onClick={() => onRemove(item.medicineId)}
-                    aria-label={`Remove ${item.brandName} from cart`}
-                    title="Remove item"
+                    aria-label={t("removeFromCart", { v0: item.brandName })}
+                    title={t("removeItem")}
                   >
                     <Trash2 className="size-4" />
                   </Button>
@@ -700,7 +698,7 @@ function CartPanel({
                       variant="ghost"
                       size="icon"
                       className="size-8 rounded-r-none"
-                      aria-label={`Decrease ${item.brandName} quantity`}
+                      aria-label={t("decreaseQuantity", { v0: item.brandName })}
                       onClick={() =>
                         onQuantityChange(item.medicineId, item.quantity - 1)
                       }
@@ -713,7 +711,7 @@ function CartPanel({
                       min="1"
                       max={item.availableStock}
                       value={item.quantity}
-                      aria-label={`${item.brandName} quantity`}
+                      aria-label={t("quantityForMedicine", { medicine: item.brandName })}
                       onChange={(event) =>
                         onQuantityChange(
                           item.medicineId,
@@ -725,7 +723,7 @@ function CartPanel({
                       variant="ghost"
                       size="icon"
                       className="size-8 rounded-l-none"
-                      aria-label={`Increase ${item.brandName} quantity`}
+                      aria-label={t("increaseQuantity", { v0: item.brandName })}
                       onClick={() =>
                         onQuantityChange(item.medicineId, item.quantity + 1)
                       }
@@ -734,12 +732,12 @@ function CartPanel({
                       <Plus className="size-3.5" />
                     </Button>
                   </div>
-                  <div className="text-right">
+                  <div className="text-end">
                     <p className="text-sm font-semibold">
-                      {currencyCode} {item.estimatedLineTotal.toFixed(2)}
+                      {currencyCode} {f.number(item.estimatedLineTotal, "amount")}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      Avg. {item.estimatedUnitPrice.toFixed(2)} each
+                      {t("averageUnitPrice", { price: f.number(item.estimatedUnitPrice, "amount") })}
                     </p>
                   </div>
                 </div>
@@ -751,7 +749,7 @@ function CartPanel({
         <div className="mt-5 grid gap-4 border-t pt-5">
           <div className="grid grid-cols-2 gap-3">
             <div className="grid gap-2">
-              <Label htmlFor="sale-discount">Discount</Label>
+              <Label htmlFor="sale-discount">{t("discount")}</Label>
               <Input
                 id="sale-discount"
                 type="number"
@@ -763,18 +761,18 @@ function CartPanel({
               />
             </div>
             <div className="grid gap-2">
-              <Label>Payment</Label>
+              <Label>{t("payment")}</Label>
               <Select
                 value={paymentMethod}
                 onValueChange={onPaymentMethodChange}
               >
-                <SelectTrigger aria-label="Payment method">
+                <SelectTrigger aria-label={t("paymentMethod")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="cash">Cash</SelectItem>
-                  <SelectItem value="card">Card</SelectItem>
-                  <SelectItem value="other">Other</SelectItem>
+                  <SelectItem value="cash">{t("cash")}</SelectItem>
+                  <SelectItem value="card">{t("card")}</SelectItem>
+                  <SelectItem value="other">{t("other")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -782,17 +780,17 @@ function CartPanel({
 
           <div className="space-y-2 rounded-lg bg-muted/50 p-4 text-sm">
             <SummaryRow
-              label="Subtotal"
-              value={`${currencyCode} ${subtotal.toFixed(2)}`}
+              label={t("subtotal")}
+              value={`${currencyCode} ${f.number(subtotal, "amount")}`}
             />
             <SummaryRow
-              label="Discount"
-              value={`-${currencyCode} ${Math.min(discount, subtotal).toFixed(2)}`}
+              label={t("discount")}
+              value={`-${currencyCode} ${f.number(Math.min(discount, subtotal), "amount")}`}
             />
             <div className="flex justify-between border-t pt-3 text-lg font-bold">
-              <span>Total</span>
+              <span>{t("total")}</span>
               <span>
-                {currencyCode} {total.toFixed(2)}
+                {currencyCode} {f.number(total, "amount")}
               </span>
             </div>
           </div>
@@ -807,7 +805,7 @@ function CartPanel({
             ) : (
               <ReceiptText className="size-5" />
             )}
-            {isPending ? "Completing sale..." : "Complete sale"}
+            {isPending ? t("completingSale") : t("completeSale")}
           </Button>
         </div>
       </CardContent>
@@ -826,15 +824,17 @@ function SalesHistoryState({
   onView: (sale: SaleHistoryDetail) => void;
   initialSearch: string;
 }) {
+  const t = useTranslations();
   if (query.isLoading) return <LoadingState />;
 
   if (query.isError || !query.data) {
     return (
       <ErrorState
-        title="Sales history could not be loaded"
+        title={t("salesHistoryCouldNotBeLoaded")}
         message={getUserErrorMessage(
+          t,
           query.error,
-          "Completed sales are unavailable.",
+          t("completedSalesAreUnavailable"),
         )}
         onRetry={() => query.refetch()}
       />
@@ -862,6 +862,8 @@ function SalesHistory({
   onView: (sale: SaleHistoryDetail) => void;
   initialSearch: string;
 }) {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   const [search, setSearch] = useState(initialSearch);
   const deferredSearch = useDeferredValue(search);
   const [paymentFilter, setPaymentFilter] = useState("all");
@@ -876,11 +878,11 @@ function SalesHistory({
         const matchesSearch =
           !term ||
           sale.sale_number.toLowerCase().includes(term) ||
-          sale.sellerName.toLowerCase().includes(term) ||
+          (sale.sellerName ?? t("unknown")).toLowerCase().includes(term) ||
           sale.items.some(
             (item) =>
-              item.medicine_name.toLowerCase().includes(term) ||
-              item.batch_number.toLowerCase().includes(term),
+              (item.medicine_name ?? t("unknownMedicine")).toLowerCase().includes(term) ||
+              (item.batch_number ?? t("notRecorded")).toLowerCase().includes(term),
           );
         const matchesPayment =
           paymentFilter === "all" || sale.payment_method === paymentFilter;
@@ -893,7 +895,7 @@ function SalesHistory({
         if (sort === "total-high") return b.total_amount - a.total_amount;
         return bDate.localeCompare(aDate);
       });
-  }, [deferredSearch, paymentFilter, sales, sort]);
+  }, [deferredSearch, paymentFilter, sales, sort, t]);
   const paginatedSales = paginateItems(filteredSales, page, pageSize);
 
   return (
@@ -906,8 +908,8 @@ function SalesHistory({
               setSearch(value);
               setPage(1);
             }}
-            placeholder="Search receipt, seller, medicine, or batch"
-            label="Search sales history"
+            placeholder={t("searchReceiptSellerMedicineOrBatch")}
+            label={t("searchSalesHistory")}
           />
           <Select
             value={paymentFilter}
@@ -916,14 +918,14 @@ function SalesHistory({
               setPage(1);
             }}
           >
-            <SelectTrigger aria-label="Filter by payment method">
+            <SelectTrigger aria-label={t("filterByPaymentMethod")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All payments</SelectItem>
-              <SelectItem value="cash">Cash</SelectItem>
-              <SelectItem value="card">Card</SelectItem>
-              <SelectItem value="other">Other</SelectItem>
+              <SelectItem value="all">{t("allPayments")}</SelectItem>
+              <SelectItem value="cash">{t("cash")}</SelectItem>
+              <SelectItem value="card">{t("card")}</SelectItem>
+              <SelectItem value="other">{t("other")}</SelectItem>
             </SelectContent>
           </Select>
           <Select
@@ -933,30 +935,30 @@ function SalesHistory({
               setPage(1);
             }}
           >
-            <SelectTrigger aria-label="Sort sales history">
+            <SelectTrigger aria-label={t("sortSalesHistory")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="newest">Newest first</SelectItem>
-              <SelectItem value="oldest">Oldest first</SelectItem>
-              <SelectItem value="total-high">Highest total</SelectItem>
+              <SelectItem value="newest">{t("newestFirst")}</SelectItem>
+              <SelectItem value="oldest">{t("oldestFirst")}</SelectItem>
+              <SelectItem value="total-high">{t("highestTotal")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         {sales.length === 0 ? (
           <div className="flex min-h-80 flex-col items-center justify-center p-8 text-center">
             <History className="size-9 text-muted-foreground" />
-            <p className="mt-4 font-semibold">No completed sales yet</p>
+            <p className="mt-4 font-semibold">{t("noCompletedSalesYet")}</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              Completed sales and receipts will appear here.
+              {t("completedSalesAndReceiptsWillAppearHere")}
             </p>
           </div>
         ) : filteredSales.length === 0 ? (
           <div className="flex min-h-64 flex-col items-center justify-center p-8 text-center">
             <History className="size-9 text-muted-foreground" />
-            <p className="mt-4 font-semibold">No matching sales found</p>
+            <p className="mt-4 font-semibold">{t("noMatchingSalesFound")}</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              Try a different receipt number, medicine, batch, or payment type.
+              {t("tryADifferentReceiptNumberMedicineBatch")}
             </p>
           </div>
         ) : (
@@ -965,13 +967,13 @@ function SalesHistory({
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Sale</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Sold by</TableHead>
-                    <TableHead>Payment</TableHead>
-                    <TableHead>Items</TableHead>
-                    <TableHead className="text-right">Total</TableHead>
-                    <TableHead className="text-right">Receipt</TableHead>
+                    <TableHead>{t("sale")}</TableHead>
+                    <TableHead>{t("date")}</TableHead>
+                    <TableHead>{t("soldBy")}</TableHead>
+                    <TableHead>{t("payment")}</TableHead>
+                    <TableHead>{t("items")}</TableHead>
+                    <TableHead className="text-end">{t("total")}</TableHead>
+                    <TableHead className="text-end">{t("receipt")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -981,31 +983,29 @@ function SalesHistory({
                         {sale.sale_number}
                       </TableCell>
                       <TableCell>
-                        {dateTimeFormatter.format(
-                          new Date(sale.completed_at ?? sale.created_at),
-                        )}
+                        {f.dateTime(new Date(sale.completed_at ?? sale.created_at), "dateTime")}
                       </TableCell>
-                      <TableCell>{sale.sellerName}</TableCell>
+                      <TableCell><bdi>{sale.sellerName ?? t("unknown")}</bdi></TableCell>
                       <TableCell className="capitalize">
-                        {sale.payment_method}
+                        {t(sale.payment_method)}
                       </TableCell>
                       <TableCell>
-                        {sale.items.reduce(
+                        {f.number(sale.items.reduce(
                           (total, item) => total + item.quantity,
                           0,
-                        )}
+                        ))}
                       </TableCell>
-                      <TableCell className="text-right font-semibold">
-                        {currencyCode} {sale.total_amount.toFixed(2)}
+                      <TableCell className="text-end font-semibold">
+                        {currencyCode} {f.number(sale.total_amount, "amount")}
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="text-end">
                         <Button
                           variant="outline"
                           size="sm"
                           onClick={() => onView(sale)}
                         >
                           <ReceiptText className="size-4" />
-                          View
+                          {t("view2")}
                         </Button>
                       </TableCell>
                     </TableRow>
@@ -1018,21 +1018,19 @@ function SalesHistory({
                 <button
                   type="button"
                   key={sale.id}
-                  className="flex w-full items-center justify-between gap-4 p-4 text-left hover:bg-muted/40"
+                  className="flex w-full items-center justify-between gap-4 p-4 text-start hover:bg-muted/40"
                   onClick={() => onView(sale)}
                 >
                   <div>
                     <p className="font-medium">{sale.sale_number}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">Sold by {sale.sellerName}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{t("soldBy")} <bdi>{sale.sellerName ?? t("unknown")}</bdi></p>
                     <p className="mt-1 text-xs capitalize text-muted-foreground">
-                      {dateTimeFormatter.format(
-                        new Date(sale.completed_at ?? sale.created_at),
-                      )}{" "}
-                      · {sale.payment_method}
+                      {f.dateTime(new Date(sale.completed_at ?? sale.created_at), "dateTime")}{" "}
+                      · {t(sale.payment_method)}
                     </p>
                   </div>
                   <p className="font-semibold">
-                    {currencyCode} {sale.total_amount.toFixed(2)}
+                    {currencyCode} {f.number(sale.total_amount, "amount")}
                   </p>
                 </button>
               ))}
@@ -1041,7 +1039,6 @@ function SalesHistory({
               page={paginatedSales.page}
               pageSize={pageSize}
               totalItems={filteredSales.length}
-              itemLabel="sales"
               onPageChange={setPage}
               onPageSizeChange={(value) => {
                 setPageSize(value);

@@ -1,5 +1,8 @@
 "use client";
 
+import { useDisplayFormatter } from "@/i18n/use-display-formatter";
+import { getValidationMessage } from "@/lib/errors";
+import { useTranslations } from "next-intl";
 import { ShieldCheck, UserRoundCog, UsersRound } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -34,12 +37,6 @@ import { editUserSchema, type EditUserValues } from "@/lib/settings/schema";
 import type { AppRole } from "@/lib/auth/types";
 import type { ManagedUser } from "@/lib/settings/types";
 
-const roleLabels: Record<AppRole, string> = {
-  admin: "Admin",
-  pharmacist: "Pharmacist",
-  cashier: "Cashier",
-};
-
 type PendingRoleChange = {
   user: ManagedUser;
   role: AppRole;
@@ -58,6 +55,7 @@ export function UserManagement({
   onRoleChange: (userId: string, role: AppRole) => Promise<void>;
   onEdit: (values: EditUserValues) => Promise<void>;
 }) {
+  const t = useTranslations();
   const [editing, setEditing] = useState<ManagedUser | null>(null);
   const [pendingChange, setPendingChange] =
     useState<PendingRoleChange | null>(null);
@@ -78,27 +76,25 @@ export function UserManagement({
             <UsersRound className="size-5" />
           </div>
           <div>
-            <h2 className="font-semibold">Users and roles</h2>
+            <h2 className="font-semibold">{t("usersAndRoles")}</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Review staff accounts created in Supabase Authentication and set
-              their application role.
+              {t("reviewStaffAccountsCreatedInSupabaseAuthentication")}
             </p>
           </div>
         </div>
         <CardContent className="p-0">
           <div className="grid grid-cols-3 gap-2 border-b p-4">
-            <RoleCount label="Admins" value={counts.admin} />
-            <RoleCount label="Pharmacists" value={counts.pharmacist} />
-            <RoleCount label="Cashiers" value={counts.cashier} />
+            <RoleCount label={t("admins")} value={counts.admin} />
+            <RoleCount label={t("pharmacists")} value={counts.pharmacist} />
+            <RoleCount label={t("cashiers")} value={counts.cashier} />
           </div>
 
           {users.length === 0 ? (
             <div className="p-8 text-center">
               <UserRoundCog className="mx-auto size-8 text-muted-foreground" />
-              <p className="mt-3 font-medium">No staff profiles found</p>
+              <p className="mt-3 font-medium">{t("noStaffProfilesFound")}</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Create users in Supabase Authentication. Their profiles will
-                appear here automatically.
+                {t("createUsersInSupabaseAuthenticationTheirProfiles")}
               </p>
             </div>
           ) : (
@@ -107,10 +103,10 @@ export function UserManagement({
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>User</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead className="w-52">Role</TableHead>
-                      <TableHead className="w-px"><span className="sr-only">Actions</span></TableHead>
+                      <TableHead>{t("user")}</TableHead>
+                      <TableHead>{t("status")}</TableHead>
+                      <TableHead className="w-52">{t("role")}</TableHead>
+                      <TableHead className="w-px"><span className="sr-only">{t("actions")}</span></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -118,7 +114,7 @@ export function UserManagement({
                       <TableRow key={user.id}>
                         <TableCell>
                           <p className="font-medium">
-                            {user.full_name.trim() || "Name not provided"}
+                            {user.full_name.trim() || t("nameNotProvided")}
                             {user.id === currentUserId ? " (You)" : ""}
                           </p>
                           <p className="text-xs text-muted-foreground">
@@ -129,7 +125,7 @@ export function UserManagement({
                           <Badge
                             variant={user.is_active ? "secondary" : "outline"}
                           >
-                            {user.is_active ? "Active" : "Inactive"}
+                            {user.is_active ? t("active") : t("inactive")}
                           </Badge>
                         </TableCell>
                         <TableCell>
@@ -141,7 +137,7 @@ export function UserManagement({
                             }
                           />
                         </TableCell>
-                        <TableCell className="w-px"><Button variant="outline" size="sm" onClick={() => setEditing(user)}>Edit</Button></TableCell>
+                        <TableCell className="w-px"><Button variant="outline" size="sm" onClick={() => setEditing(user)}>{t("edit2")}</Button></TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -153,7 +149,7 @@ export function UserManagement({
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="truncate font-medium">
-                          {user.full_name.trim() || "Name not provided"}
+                          {user.full_name.trim() || t("nameNotProvided")}
                           {user.id === currentUserId ? " (You)" : ""}
                         </p>
                         <p className="truncate text-xs text-muted-foreground">
@@ -163,10 +159,10 @@ export function UserManagement({
                       <Badge
                         variant={user.is_active ? "secondary" : "outline"}
                       >
-                        {user.is_active ? "Active" : "Inactive"}
+                        {user.is_active ? t("active") : t("inactive")}
                       </Badge>
                     </div>
-                    <Button variant="outline" size="sm" onClick={() => setEditing(user)}>Edit account</Button>
+                    <Button variant="outline" size="sm" onClick={() => setEditing(user)}>{t("editAccount")}</Button>
                     <RoleSelect
                       user={user}
                       currentUserId={currentUserId}
@@ -190,21 +186,20 @@ export function UserManagement({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Change this user&apos;s role?</DialogTitle>
+            <DialogTitle>{t("changeThisUserSRole")}</DialogTitle>
             <DialogDescription>
               {pendingChange
-                ? `${pendingChange.user.full_name.trim() || pendingChange.user.email} will become ${roleLabels[pendingChange.role]}. Their menu and permissions will change the next time authorization is checked.`
+                ? t("roleChangeDescription", { name: pendingChange.user.full_name.trim() || pendingChange.user.email, role: t(pendingChange.role) })
                 : ""}
             </DialogDescription>
           </DialogHeader>
           <div className="rounded-lg border bg-muted/40 p-4 text-sm">
             <div className="flex items-center gap-2 font-medium">
               <ShieldCheck className="size-4 text-primary" />
-              Role access
+              {t("roleAccess")}
             </div>
             <p className="mt-2 text-muted-foreground">
-              Admin has full access. Pharmacist manages pharmacy operations.
-              Cashier handles sales and read-only medicine lookup.
+              {t("adminHasFullAccessPharmacistManagesPharmacy")}
             </p>
           </div>
           <DialogFooter className="gap-2">
@@ -213,7 +208,7 @@ export function UserManagement({
               disabled={isPending}
               onClick={() => setPendingChange(null)}
             >
-              Keep current role
+              {t("keepCurrentRole")}
             </Button>
             <Button
               disabled={isPending || !pendingChange}
@@ -230,7 +225,7 @@ export function UserManagement({
                 }
               }}
             >
-              {isPending ? "Changing role..." : "Change role"}
+              {isPending ? t("changingRole") : t("changeRole")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -248,6 +243,7 @@ function RoleSelect({
   currentUserId: string;
   onChange: (role: AppRole) => void;
 }) {
+  const t = useTranslations();
   const isCurrentUser = user.id === currentUserId;
   return (
     <div>
@@ -256,18 +252,18 @@ function RoleSelect({
         disabled={isCurrentUser}
         onValueChange={(value: AppRole) => onChange(value)}
       >
-        <SelectTrigger aria-label={`Role for ${user.email}`}>
+        <SelectTrigger aria-label={t("roleFor", { v0: user.email })}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="admin">Admin</SelectItem>
-          <SelectItem value="pharmacist">Pharmacist</SelectItem>
-          <SelectItem value="cashier">Cashier</SelectItem>
+          <SelectItem value="admin">{t("admin")}</SelectItem>
+          <SelectItem value="pharmacist">{t("pharmacist")}</SelectItem>
+          <SelectItem value="cashier">{t("cashier")}</SelectItem>
         </SelectContent>
       </Select>
       {isCurrentUser ? (
         <p className="mt-1 text-xs text-muted-foreground">
-          You cannot change your own role.
+          {t("youCannotChangeYourOwnRole")}
         </p>
       ) : null}
     </div>
@@ -275,9 +271,10 @@ function RoleSelect({
 }
 
 function RoleCount({ label, value }: { label: string; value: number }) {
+  const f = useDisplayFormatter();
   return (
     <div className="rounded-lg bg-muted/50 p-3 text-center">
-      <p className="text-xl font-semibold">{value}</p>
+      <p className="text-xl font-semibold">{f.number(value)}</p>
       <p className="text-xs text-muted-foreground">{label}</p>
     </div>
   );
@@ -287,24 +284,25 @@ function EditUserDialog({ user, currentUserId, isPending, onClose, onEdit }: {
   user: ManagedUser; currentUserId: string; isPending: boolean;
   onClose: () => void; onEdit: (values: EditUserValues) => Promise<void>;
 }) {
+  const t = useTranslations();
   const [values, setValues] = useState<EditUserValues>({ userId: user.id, full_name: user.full_name, email: user.email, password: "", is_active: user.is_active });
   const [error, setError] = useState("");
   return <Dialog open onOpenChange={(open) => { if (!open && !isPending) onClose(); }}>
     <DialogContent>
-      <DialogHeader><DialogTitle>Edit account</DialogTitle><DialogDescription>Update staff details and access. Leave password blank to keep it unchanged.</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>{t("editAccount")}</DialogTitle><DialogDescription>{t("updateStaffDetailsAndAccessLeavePassword")}</DialogDescription></DialogHeader>
       <form className="space-y-4" onSubmit={async (event) => {
         event.preventDefault();
         const result = editUserSchema.safeParse(values);
-        if (!result.success) { setError(result.error.issues[0]?.message ?? "Check the account details."); return; }
+        if (!result.success) { setError(getValidationMessage(t, result.error.issues[0]?.message)); return; }
         setError("");
         try { await onEdit(result.data); onClose(); } catch { /* Parent displays the error. */ }
       }}>
-        <div className="space-y-2"><Label htmlFor="edit-user-name">Full name</Label><Input id="edit-user-name" value={values.full_name} onChange={(event) => setValues({ ...values, full_name: event.target.value })} maxLength={120} required /></div>
-        <div className="space-y-2"><Label htmlFor="edit-user-email">Email</Label><Input id="edit-user-email" type="email" value={values.email} onChange={(event) => setValues({ ...values, email: event.target.value })} required /></div>
-        <div className="space-y-2"><Label htmlFor="edit-user-password">New password</Label><Input id="edit-user-password" type="password" autoComplete="new-password" value={values.password} onChange={(event) => setValues({ ...values, password: event.target.value })} /></div>
-        <div className="space-y-2"><Label htmlFor="edit-user-status">Status</Label><Select value={values.is_active ? "active" : "inactive"} disabled={user.id === currentUserId} onValueChange={(value) => setValues({ ...values, is_active: value === "active" })}><SelectTrigger id="edit-user-status"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Active</SelectItem><SelectItem value="inactive">Inactive</SelectItem></SelectContent></Select>{user.id === currentUserId && <p className="text-xs text-muted-foreground">You cannot deactivate your own account.</p>}</div>
+        <div className="space-y-2"><Label htmlFor="edit-user-name">{t("fullName")}</Label><Input id="edit-user-name" value={values.full_name} onChange={(event) => setValues({ ...values, full_name: event.target.value })} maxLength={120} required /></div>
+        <div className="space-y-2"><Label htmlFor="edit-user-email">{t("email")}</Label><Input id="edit-user-email" type="email" value={values.email} onChange={(event) => setValues({ ...values, email: event.target.value })} required /></div>
+        <div className="space-y-2"><Label htmlFor="edit-user-password">{t("newPassword")}</Label><Input id="edit-user-password" type="password" autoComplete="new-password" value={values.password} onChange={(event) => setValues({ ...values, password: event.target.value })} /></div>
+        <div className="space-y-2"><Label htmlFor="edit-user-status">{t("status")}</Label><Select value={values.is_active ? "active" : "inactive"} disabled={user.id === currentUserId} onValueChange={(value) => setValues({ ...values, is_active: value === "active" })}><SelectTrigger id="edit-user-status"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">{t("active")}</SelectItem><SelectItem value="inactive">{t("inactive")}</SelectItem></SelectContent></Select>{user.id === currentUserId && <p className="text-xs text-muted-foreground">{t("youCannotDeactivateYourOwnAccount")}</p>}</div>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <DialogFooter><Button type="button" variant="outline" disabled={isPending} onClick={onClose}>Cancel</Button><Button type="submit" disabled={isPending}>{isPending ? "Saving..." : "Save changes"}</Button></DialogFooter>
+        <DialogFooter><Button type="button" variant="outline" disabled={isPending} onClick={onClose}>{t("cancel")}</Button><Button type="submit" disabled={isPending}>{isPending ? t("saving") : t("saveChanges")}</Button></DialogFooter>
       </form>
     </DialogContent>
   </Dialog>;

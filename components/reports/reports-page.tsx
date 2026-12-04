@@ -1,5 +1,9 @@
 "use client";
 
+import { useDisplayFormatter } from "@/i18n/use-display-formatter";
+import { useLocale, useTranslations } from "next-intl";
+import { purchaseStatusKey } from "@/i18n/labels";
+import { getDirection } from "@/i18n/locale";
 import { useQuery } from "@tanstack/react-query";
 import {
   CalendarClock,
@@ -63,21 +67,23 @@ type ReportView = "sales" | "inventory" | "expiry" | "purchases";
 type InventoryFilter = "all" | "low" | "available";
 type ExpiryFilter = "all" | ExpiryWindow;
 type PurchaseStatusFilter = "all" | ReportPurchase["status"];
-
-const reportViews = [
-  { value: "sales", label: "Sales", icon: ShoppingCart },
-  { value: "inventory", label: "Inventory", icon: Package },
-  { value: "expiry", label: "Expiry", icon: CalendarClock },
-  { value: "purchases", label: "Purchases", icon: Truck },
-] as const;
-
-const dateFormatter = new Intl.DateTimeFormat("en", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
+const csvDate = new Intl.DateTimeFormat("sv-SE", {
+  calendar: "gregory",
+  timeZone: "Asia/Kabul",
+  dateStyle: "short",
 });
 
+const reportViews = [
+  { value: "sales", label: "sales", icon: ShoppingCart },
+  { value: "inventory", label: "inventory", icon: Package },
+  { value: "expiry", label: "expiry", icon: CalendarClock },
+  { value: "purchases", label: "purchases", icon: Truck },
+] as const;
+
 export function ReportsPage() {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
+  const locale = useLocale();
   const defaultDates = useMemo(() => getDefaultDateRange(), []);
   const [view, setView] = useState<ReportView>("sales");
   const [reportSearch, setReportSearch] = useState("");
@@ -105,11 +111,12 @@ export function ReportsPage() {
       const matchesSearch =
         !term ||
         sale.sale_number.toLowerCase().includes(term) ||
-        sale.sellerName.toLowerCase().includes(term) ||
-        sale.payment_method.toLowerCase().includes(term);
+        (sale.sellerName ?? t("unknown")).toLowerCase().includes(term) ||
+        sale.payment_method.toLowerCase().includes(term) ||
+        t(sale.payment_method).toLowerCase().includes(term);
       return date >= startDate && date <= endDate && matchesSearch;
     });
-  }, [deferredReportSearch, endDate, reportsQuery.data?.sales, startDate]);
+  }, [deferredReportSearch, endDate, reportsQuery.data?.sales, startDate, t]);
 
   const inventoryRows = useMemo(
     () =>
@@ -150,10 +157,10 @@ export function ReportsPage() {
       (row) =>
         (expiryFilter === "all" || row.window === expiryFilter) &&
         (!term ||
-          row.medicineName.toLowerCase().includes(term) ||
+          (row.medicineName ?? t("unknownMedicine")).toLowerCase().includes(term) ||
           row.batch_number.toLowerCase().includes(term)),
     );
-  }, [deferredReportSearch, expiryFilter, expiryRows]);
+  }, [deferredReportSearch, expiryFilter, expiryRows, t]);
 
   const purchases = useMemo(() => {
     const term = deferredReportSearch.trim().toLowerCase();
@@ -199,10 +206,11 @@ export function ReportsPage() {
   if (reportsQuery.isError || !reportsQuery.data) {
     return (
       <ErrorState
-        title="Reports could not be loaded"
+        title={t("reportsCouldNotBeLoaded")}
         message={getUserErrorMessage(
+          t,
           reportsQuery.error,
-          "Reporting data is unavailable.",
+          t("reportingDataIsUnavailable"),
         )}
         onRetry={() => reportsQuery.refetch()}
       />
@@ -231,48 +239,59 @@ export function ReportsPage() {
     0,
   );
 
-  function getExport(): ReportExport {
+  function getExport(format: "csv" | "pdf"): ReportExport {
+    const amount = (value: number) => format === "csv" ? value.toFixed(2) : f.number(value, "amount");
+    const integer = (value: number) => format === "csv" ? String(value) : f.number(value);
+    const date = (value: string) =>
+      format === "csv" ? csvDate.format(new Date(value)) : f.dateTime(new Date(value), "date");
     const common = {
       pharmacyName: settings.pharmacyName,
-      generatedLabel: `Generated ${dateFormatter.format(new Date())}`,
+      generatedLabel: t("generated", { v0: f.dateTime(new Date(), "date") }),
+      direction: getDirection(locale),
+      emptyLabel: t("noReportRecords"),
+      pageLabel: (page: number, pages: number) => t("pageOf", { page, pages }),
     };
 
     if (view === "sales") {
       return {
         ...common,
-        title: "Sales Report",
+        title: t("salesReport"),
         filename: `sales-report-${startDate}-to-${endDate}`,
         summary: [
-          { label: "Date range", value: `${startDate} to ${endDate}` },
-          { label: "Transactions", value: String(sales.length) },
           {
-            label: "Total sales",
-            value: `${settings.currencyCode} ${salesTotal.toFixed(2)}`,
+            label: t("dateRange"),
+            value: t("dateRangeValue", {
+              start: startDate ? f.dateTime(new Date(`${startDate}T00:00:00Z`), "dateOnly") : "—",
+              end: endDate ? f.dateTime(new Date(`${endDate}T00:00:00Z`), "dateOnly") : "—",
+            }),
+          },
+          { label: t("transactions"), value: integer(sales.length) },
+          {
+            label: t("totalSales"),
+            value: `${settings.currencyCode} ${f.number(salesTotal, "amount")}`,
           },
           {
-            label: "Discounts",
-            value: `${settings.currencyCode} ${discountTotal.toFixed(2)}`,
+            label: t("discounts"),
+            value: `${settings.currencyCode} ${f.number(discountTotal, "amount")}`,
           },
         ],
         columns: [
-          { header: "Sale", key: "sale", width: 42 },
-          { header: "Date", key: "date", width: 38 },
-          { header: "Sold by", key: "seller", width: 38 },
-          { header: "Payment", key: "payment", width: 30 },
-          { header: "Subtotal", key: "subtotal", align: "right" },
-          { header: "Discount", key: "discount", align: "right" },
-          { header: "Total", key: "total", align: "right" },
+          { header: t("sale"), key: "sale", width: 42 },
+          { header: t("date"), key: "date", width: 38 },
+          { header: t("soldBy"), key: "seller", width: 38 },
+          { header: t("payment"), key: "payment", width: 30 },
+          { header: t("subtotal"), key: "subtotal", align: "right" },
+          { header: t("discount"), key: "discount", align: "right" },
+          { header: t("total"), key: "total", align: "right" },
         ],
         rows: sales.map((sale) => ({
           sale: sale.sale_number,
-          date: sale.completed_at
-            ? dateFormatter.format(new Date(sale.completed_at))
-            : "",
-          seller: sale.sellerName,
-          payment: sale.payment_method,
-          subtotal: sale.subtotal.toFixed(2),
-          discount: sale.discount_amount.toFixed(2),
-          total: sale.total_amount.toFixed(2),
+          date: sale.completed_at ? date(sale.completed_at) : "",
+          seller: sale.sellerName ?? t("unknown"),
+          payment: t(sale.payment_method),
+          subtotal: amount(sale.subtotal),
+          discount: amount(sale.discount_amount),
+          total: amount(sale.total_amount),
         })),
       };
     }
@@ -280,31 +299,33 @@ export function ReportsPage() {
     if (view === "inventory") {
       return {
         ...common,
-        title: "Inventory Report",
+        title: t("inventoryReport"),
         filename: `inventory-report-${inventoryFilter}-${getLocalDateValue(new Date())}`,
         summary: [
-          { label: "Items", value: String(visibleInventory.length) },
-          { label: "Units in stock", value: String(totalStock) },
+          { label: t("items"), value: integer(visibleInventory.length) },
+          { label: t("unitsInStock"), value: integer(totalStock) },
           {
-            label: "Estimated cost value",
-            value: `${settings.currencyCode} ${stockValue.toFixed(2)}`,
+            label: t("estimatedCostValue"),
+            value: `${settings.currencyCode} ${f.number(stockValue, "amount")}`,
           },
         ],
         columns: [
-          { header: "Medicine", key: "medicine", width: 62 },
-          { header: "Status", key: "status", width: 32 },
-          { header: "Total stock", key: "totalStock", align: "right" },
-          { header: "Saleable", key: "saleable", align: "right" },
-          { header: "Reorder at", key: "reorder", align: "right" },
-          { header: "Cost value", key: "value", align: "right" },
+          { header: t("medicine"), key: "medicine", width: 62 },
+          { header: t("status"), key: "status", width: 32 },
+          { header: t("totalStock"), key: "totalStock", align: "right" },
+          { header: t("saleable"), key: "saleable", align: "right" },
+          { header: t("unit"), key: "unit", width: 25 },
+          { header: t("reorderAt"), key: "reorder", align: "right" },
+          { header: t("costValue"), key: "value", align: "right" },
         ],
         rows: visibleInventory.map((row) => ({
           medicine: row.brand_name,
-          status: row.isLowStock ? "Low stock" : "In stock",
-          totalStock: `${row.totalStock} ${row.unit}`,
-          saleable: `${row.saleableStock} ${row.unit}`,
-          reorder: row.reorder_threshold,
-          value: row.stockValue.toFixed(2),
+          status: row.isLowStock ? t("lowStock") : t("inStock"),
+          totalStock: integer(row.totalStock),
+          saleable: integer(row.saleableStock),
+          unit: row.unit,
+          reorder: integer(row.reorder_threshold),
+          value: amount(row.stockValue),
         })),
       };
     }
@@ -312,38 +333,40 @@ export function ReportsPage() {
     if (view === "expiry") {
       return {
         ...common,
-        title: "Expiry Report",
+        title: t("expiryReport"),
         filename: `expiry-report-${expiryFilter}-${getLocalDateValue(new Date())}`,
         summary: [
-          { label: "Batches", value: String(visibleExpiryRows.length) },
+          { label: t("batches"), value: integer(visibleExpiryRows.length) },
           {
-            label: "Expired",
-            value: String(
+            label: t("expired"),
+            value: integer(
               visibleExpiryRows.filter((row) => row.window === "expired").length,
             ),
           },
           {
-            label: "Within 90 days",
-            value: String(
+            label: t("within90Days"),
+            value: integer(
               visibleExpiryRows.filter((row) => row.window !== "expired").length,
             ),
           },
         ],
         columns: [
-          { header: "Medicine", key: "medicine", width: 56 },
-          { header: "Batch", key: "batch", width: 42 },
-          { header: "Expiry", key: "expiry", width: 34 },
-          { header: "Window", key: "window", width: 38 },
-          { header: "Quantity", key: "quantity", align: "right" },
-          { header: "Cost value", key: "value", align: "right" },
+          { header: t("medicine"), key: "medicine", width: 56 },
+          { header: t("batch"), key: "batch", width: 42 },
+          { header: t("expiry"), key: "expiry", width: 34 },
+          { header: t("window"), key: "window", width: 38 },
+          { header: t("quantity"), key: "quantity", align: "right" },
+          { header: t("unit"), key: "unit", width: 25 },
+          { header: t("costValue"), key: "value", align: "right" },
         ],
         rows: visibleExpiryRows.map((row) => ({
-          medicine: row.medicineName,
+          medicine: row.medicineName ?? t("unknownMedicine"),
           batch: row.batch_number,
-          expiry: row.expiry_date,
-          window: expiryLabel(row.window),
-          quantity: `${row.current_quantity} ${row.unit}`,
-          value: row.stockValue.toFixed(2),
+          expiry: format === "csv" ? row.expiry_date : f.dateTime(new Date(`${row.expiry_date}T00:00:00Z`), "dateOnly"),
+          window: expiryLabel(t, row.window),
+          quantity: integer(row.current_quantity),
+          unit: row.unit ?? t("units2"),
+          value: amount(row.stockValue),
         })),
       };
     }
@@ -353,50 +376,48 @@ export function ReportsPage() {
     );
     return {
       ...common,
-      title: "Purchase Report",
+      title: t("purchaseReport"),
       filename: `purchase-report-${purchaseStatus}-${getLocalDateValue(new Date())}`,
       summary: [
-        { label: "Orders", value: String(purchases.length) },
-        { label: "Delivered", value: String(deliveredPurchases.length) },
+        { label: t("orders"), value: integer(purchases.length) },
+        { label: t("delivered"), value: integer(deliveredPurchases.length) },
         {
-          label: "Delivered value",
-          value: `${settings.currencyCode} ${deliveredValue.toFixed(2)}`,
+          label: t("deliveredValue"),
+          value: `${settings.currencyCode} ${f.number(deliveredValue, "amount")}`,
         },
       ],
       columns: [
-        { header: "Order", key: "order", width: 48 },
-        { header: "Supplier", key: "supplier", width: 62 },
-        { header: "Status", key: "status", width: 38 },
-        { header: "Created", key: "created", width: 36 },
-        { header: "Delivered", key: "delivered", width: 36 },
-        { header: "Total", key: "total", align: "right" },
+        { header: t("order"), key: "order", width: 48 },
+        { header: t("supplier"), key: "supplier", width: 62 },
+        { header: t("status"), key: "status", width: 38 },
+        { header: t("created"), key: "created", width: 36 },
+        { header: t("delivered"), key: "delivered", width: 36 },
+        { header: t("total"), key: "total", align: "right" },
       ],
       rows: purchases.map((purchase) => ({
         order: purchase.order_number,
-        supplier: supplierMap.get(purchase.supplier_id) ?? "Unknown supplier",
-        status: purchase.status === "received" ? "Delivered" : purchase.status,
-        created: dateFormatter.format(new Date(purchase.created_at)),
-        delivered: purchase.received_at
-          ? dateFormatter.format(new Date(purchase.received_at))
-          : "",
-        total: purchase.total_amount.toFixed(2),
+        supplier: supplierMap.get(purchase.supplier_id) ?? t("unknownSupplier"),
+        status: t(purchaseStatusKey[purchase.status]),
+        created: date(purchase.created_at),
+        delivered: purchase.received_at ? date(purchase.received_at) : "",
+        total: amount(purchase.total_amount),
       })),
     };
   }
 
   async function exportReport(format: "csv" | "pdf") {
-    const report = getExport();
+    const report = getExport(format);
     if (report.rows.length === 0) {
-      toast.error("There are no visible records to export.");
+      toast.error(t("thereAreNoVisibleRecordsToExport"));
       return;
     }
     setExporting(format);
     try {
       if (format === "csv") downloadCsv(report);
       else await downloadPdf(report);
-      toast.success(`${format.toUpperCase()} report downloaded.`);
+      toast.success(t("reportDownloaded", { format: format.toUpperCase() }));
     } catch {
-      toast.error(`The ${format.toUpperCase()} report could not be generated.`);
+      toast.error(t("theReportCouldNotBeGenerated", { v0: format.toUpperCase() }));
     } finally {
       setExporting(null);
     }
@@ -414,8 +435,8 @@ export function ReportsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Reports"
-        description="Review operational activity and export the current report."
+        title={t("reports")}
+        description={t("reviewOperationalActivityAndExportTheCurrent")}
         action={
           <div className="flex gap-2">
             <Button
@@ -454,7 +475,7 @@ export function ReportsPage() {
             }}
           >
             <item.icon className="size-4" />
-            {item.label}
+            {t(item.label)}
           </button>
         ))}
       </div>
@@ -464,14 +485,14 @@ export function ReportsPage() {
         onChange={setReportSearch}
         placeholder={
           view === "sales"
-            ? "Search receipt number or payment type"
+            ? t("searchReceiptNumberOrPaymentType")
             : view === "inventory"
-              ? "Search medicine name"
+              ? t("searchMedicineName")
               : view === "expiry"
-                ? "Search medicine or batch number"
-                : "Search order number or supplier"
+                ? t("searchMedicineOrBatchNumber")
+                : t("searchOrderNumberOrSupplier")
         }
-        label={`Search ${view} report`}
+        label={t("searchReport", { v0: t(view) })}
       />
 
       {view === "sales" ? (
@@ -545,16 +566,18 @@ function SalesView({
   topSelling: TopSellingMedicine[];
   currencyCode: string;
 }) {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   return (
     <div className="space-y-4">
       <FilterCard>
-        <DateField label="Start date" value={startDate} onChange={onStartDateChange} max={endDate} />
-        <DateField label="End date" value={endDate} onChange={onEndDateChange} min={startDate} />
+        <DateField label={t("startDate")} value={startDate} onChange={onStartDateChange} max={endDate} />
+        <DateField label={t("endDate")} value={endDate} onChange={onEndDateChange} min={startDate} />
       </FilterCard>
       <div className="grid gap-3 sm:grid-cols-3">
-        <Metric icon={ReceiptText} label="Transactions" value={String(sales.length)} />
-        <Metric icon={ShoppingCart} label="Total sales" value={`${currencyCode} ${total.toFixed(2)}`} />
-        <Metric icon={Download} label="Discount total" value={`${currencyCode} ${discounts.toFixed(2)}`} />
+        <Metric icon={ReceiptText} label={t("transactions")} value={f.number(sales.length)} />
+        <Metric icon={ShoppingCart} label={t("totalSales")} value={`${currencyCode} ${f.number(total, "amount")}`} />
+        <Metric icon={Download} label={t("discountTotal")} value={`${currencyCode} ${f.number(discounts, "amount")}`} />
       </div>
       <Card><CardContent className="p-0"><SalesReportTable sales={sales} currencyCode={currencyCode} /></CardContent></Card>
       <TopSellingTable items={topSelling} currencyCode={currencyCode} />
@@ -579,24 +602,26 @@ function InventoryView({
   stockValue: number;
   currencyCode: string;
 }) {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   return (
     <div className="space-y-4">
       <FilterCard>
-        <SelectField label="Stock filter">
+        <SelectField label={t("stockFilter")}>
           <Select value={filter} onValueChange={onFilterChange}>
-            <SelectTrigger aria-label="Stock filter"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label={t("stockFilter")}><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All medicines</SelectItem>
-              <SelectItem value="low">Low stock only</SelectItem>
-              <SelectItem value="available">Available stock</SelectItem>
+              <SelectItem value="all">{t("allMedicines")}</SelectItem>
+              <SelectItem value="low">{t("lowStockOnly")}</SelectItem>
+              <SelectItem value="available">{t("availableStock")}</SelectItem>
             </SelectContent>
           </Select>
         </SelectField>
       </FilterCard>
       <div className="grid gap-3 sm:grid-cols-3">
-        <Metric icon={Package} label="Visible medicines" value={String(rows.length)} />
-        <Metric icon={CalendarClock} label="Low-stock items" value={String(lowStockCount)} />
-        <Metric icon={ReceiptText} label="Estimated stock value" value={`${currencyCode} ${stockValue.toFixed(2)}`} hint={`${totalStock} total units`} />
+        <Metric icon={Package} label={t("visibleMedicines")} value={f.number(rows.length)} />
+        <Metric icon={CalendarClock} label={t("lowStockItems")} value={f.number(lowStockCount)} />
+        <Metric icon={ReceiptText} label={t("estimatedStockValue")} value={`${currencyCode} ${f.number(stockValue, "amount")}`} hint={t("totalUnits", { count: totalStock })} />
       </div>
       <Card><CardContent className="p-0"><InventoryReportTable rows={rows} currencyCode={currencyCode} /></CardContent></Card>
     </div>
@@ -616,27 +641,29 @@ function ExpiryView({
   allRows: ExpiryReportRow[];
   currencyCode: string;
 }) {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   return (
     <div className="space-y-4">
       <FilterCard>
-        <SelectField label="Expiry window">
+        <SelectField label={t("expiryWindow")}>
           <Select value={filter} onValueChange={onFilterChange}>
-            <SelectTrigger aria-label="Expiry window"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label={t("expiryWindow")}><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All alerts through 90 days</SelectItem>
-              <SelectItem value="expired">Expired</SelectItem>
-              <SelectItem value="30">Within 30 days</SelectItem>
-              <SelectItem value="60">31–60 days</SelectItem>
-              <SelectItem value="90">61–90 days</SelectItem>
+              <SelectItem value="all">{t("allAlertsThrough90Days")}</SelectItem>
+              <SelectItem value="expired">{t("expired")}</SelectItem>
+              <SelectItem value="30">{t("within30Days")}</SelectItem>
+              <SelectItem value="60">{t("3160Days")}</SelectItem>
+              <SelectItem value="90">{t("6190Days")}</SelectItem>
             </SelectContent>
           </Select>
         </SelectField>
       </FilterCard>
       <div className="grid gap-3 sm:grid-cols-4">
-        <Metric icon={CalendarClock} label="Expired" value={String(allRows.filter((row) => row.window === "expired").length)} />
-        <Metric icon={CalendarClock} label="Within 30 days" value={String(allRows.filter((row) => row.window === "30").length)} />
-        <Metric icon={CalendarClock} label="31–60 days" value={String(allRows.filter((row) => row.window === "60").length)} />
-        <Metric icon={CalendarClock} label="61–90 days" value={String(allRows.filter((row) => row.window === "90").length)} />
+        <Metric icon={CalendarClock} label={t("expired")} value={f.number(allRows.filter((row) => row.window === "expired").length)} />
+        <Metric icon={CalendarClock} label={t("within30Days")} value={f.number(allRows.filter((row) => row.window === "30").length)} />
+        <Metric icon={CalendarClock} label={t("3160Days")} value={f.number(allRows.filter((row) => row.window === "60").length)} />
+        <Metric icon={CalendarClock} label={t("6190Days")} value={f.number(allRows.filter((row) => row.window === "90").length)} />
       </div>
       <Card><CardContent className="p-0"><ExpiryReportTable rows={rows} currencyCode={currencyCode} /></CardContent></Card>
     </div>
@@ -664,26 +691,28 @@ function PurchasesView({
   deliveredValue: number;
   currencyCode: string;
 }) {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   return (
     <div className="space-y-4">
       <FilterCard>
-        <SelectField label="Status">
+        <SelectField label={t("status")}>
           <Select value={status} onValueChange={onStatusChange}>
-            <SelectTrigger aria-label="Purchase status"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label={t("purchaseStatus")}><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All statuses</SelectItem>
-              <SelectItem value="draft">Draft</SelectItem>
-              <SelectItem value="ordered">Ordered</SelectItem>
-              <SelectItem value="received">Delivered</SelectItem>
-              <SelectItem value="cancelled">Cancelled</SelectItem>
+              <SelectItem value="all">{t("allStatuses")}</SelectItem>
+              <SelectItem value="draft">{t("draft")}</SelectItem>
+              <SelectItem value="ordered">{t("ordered")}</SelectItem>
+              <SelectItem value="received">{t("delivered")}</SelectItem>
+              <SelectItem value="cancelled">{t("cancelled")}</SelectItem>
             </SelectContent>
           </Select>
         </SelectField>
-        <SelectField label="Supplier">
+        <SelectField label={t("supplier")}>
           <Select value={supplierId} onValueChange={onSupplierChange}>
-            <SelectTrigger aria-label="Supplier filter"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label={t("supplierFilter")}><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All suppliers</SelectItem>
+              <SelectItem value="all">{t("allSuppliers")}</SelectItem>
               {suppliers.map((supplier) => (
                 <SelectItem key={supplier.id} value={supplier.id}>{supplier.name}</SelectItem>
               ))}
@@ -692,9 +721,9 @@ function PurchasesView({
         </SelectField>
       </FilterCard>
       <div className="grid gap-3 sm:grid-cols-3">
-        <Metric icon={Truck} label="Visible orders" value={String(purchases.length)} />
-        <Metric icon={Package} label="Delivered orders" value={String(deliveredCount)} />
-        <Metric icon={ReceiptText} label="Delivered value" value={`${currencyCode} ${deliveredValue.toFixed(2)}`} />
+        <Metric icon={Truck} label={t("visibleOrders")} value={f.number(purchases.length)} />
+        <Metric icon={Package} label={t("deliveredOrders")} value={f.number(deliveredCount)} />
+        <Metric icon={ReceiptText} label={t("deliveredValue")} value={`${currencyCode} ${f.number(deliveredValue, "amount")}`} />
       </div>
       <Card><CardContent className="p-0"><PurchaseReportTable purchases={purchases} suppliers={suppliers} currencyCode={currencyCode} /></CardContent></Card>
     </div>
@@ -717,9 +746,9 @@ function Metric({ icon: Icon, label, value, hint }: { icon: typeof Package; labe
   return <div className="flex items-center gap-4 rounded-xl border bg-card p-4 shadow-sm"><div className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Icon className="size-5" /></div><div className="min-w-0"><p className="truncate text-xl font-semibold tracking-tight">{value}</p><p className="text-xs text-muted-foreground">{label}{hint ? ` · ${hint}` : ""}</p></div></div>;
 }
 
-function expiryLabel(window: ExpiryWindow) {
-  if (window === "expired") return "Expired";
-  if (window === "30") return "Within 30 days";
-  if (window === "60") return "31-60 days";
-  return "61-90 days";
+function expiryLabel(t: (key: string, values?: Record<string, string | number>) => string, window: ExpiryWindow) {
+  if (window === "expired") return t("expired");
+  if (window === "30") return t("within30Days");
+  if (window === "60") return t("3160Days");
+  return t("6190Days");
 }

@@ -1,5 +1,8 @@
 "use client";
 
+import { useDisplayFormatter } from "@/i18n/use-display-formatter";
+import { useTranslations } from "next-intl";
+import { purchaseStatusKey } from "@/i18n/labels";
 import { Building2, Mail, MapPin, Phone, UserRound } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -19,12 +22,6 @@ import {
 } from "@/components/ui/table";
 import type { SupplierListItem } from "@/lib/suppliers/types";
 
-const dateFormatter = new Intl.DateTimeFormat("en", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-});
-
 export function SupplierDetailsDialog({
   supplier,
   currencyCode,
@@ -36,6 +33,8 @@ export function SupplierDetailsDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   if (!supplier) return null;
 
   return (
@@ -49,23 +48,23 @@ export function SupplierDetailsDialog({
             <div>
               <DialogTitle>{supplier.name}</DialogTitle>
               <DialogDescription>
-                Supplier contact details and purchase history.
+                {t("supplierContactDetailsAndPurchaseHistory")}
               </DialogDescription>
             </div>
           </div>
         </DialogHeader>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <Contact icon={UserRound} label="Contact" value={supplier.contact_person} />
-          <Contact icon={Phone} label="Phone" value={supplier.phone} />
-          <Contact icon={Mail} label="Email" value={supplier.email} />
-          <Contact icon={MapPin} label="Address" value={supplier.address} />
+          <Contact icon={UserRound} label={t("contact")} value={supplier.contact_person} />
+          <Contact icon={Phone} label={t("phone")} value={supplier.phone} />
+          <Contact icon={Mail} label={t("email")} value={supplier.email} />
+          <Contact icon={MapPin} label={t("address")} value={supplier.address} />
         </div>
 
         {supplier.notes ? (
           <div className="rounded-lg border bg-muted/30 p-4">
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Notes
+              {t("notes")}
             </p>
             <p className="mt-2 whitespace-pre-wrap text-sm">{supplier.notes}</p>
           </div>
@@ -73,22 +72,22 @@ export function SupplierDetailsDialog({
 
         <div>
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="font-semibold">Purchase history</h3>
-            <Badge variant="secondary">{supplier.purchaseCount} orders</Badge>
+            <h3 className="font-semibold">{t("purchaseHistory")}</h3>
+            <Badge variant="secondary">{t("orderCount", { count: supplier.purchaseCount })}</Badge>
           </div>
           {supplier.purchases.length === 0 ? (
             <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-              No purchase orders have been created for this supplier.
+              {t("noPurchaseOrdersHaveBeenCreatedFor")}
             </div>
           ) : (
             <div className="overflow-x-auto rounded-lg border">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Order</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Total</TableHead>
+                    <TableHead>{t("order")}</TableHead>
+                    <TableHead>{t("date")}</TableHead>
+                    <TableHead>{t("status")}</TableHead>
+                    <TableHead className="text-end">{t("total")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -98,15 +97,13 @@ export function SupplierDetailsDialog({
                         {purchase.order_number}
                       </TableCell>
                       <TableCell>
-                        {dateFormatter.format(new Date(purchase.created_at))}
+                        {f.dateTime(new Date(purchase.created_at), "date")}
                       </TableCell>
                       <TableCell className="capitalize">
-                        {purchase.status === "received"
-                          ? "Delivered"
-                          : purchase.status.replace("_", " ")}
+                        {t(purchaseStatusKey[purchase.status])}
                       </TableCell>
-                      <TableCell className="text-right font-medium">
-                        {currencyCode} {purchase.total_amount.toFixed(2)}
+                      <TableCell className="text-end font-medium">
+                        {currencyCode} {f.number(purchase.total_amount, "amount")}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -129,13 +126,14 @@ function Contact({
   label: string;
   value: string | null;
 }) {
+  const t = useTranslations();
   return (
     <div className="flex gap-3 rounded-lg border p-3">
       <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
       <div className="min-w-0">
         <p className="text-xs text-muted-foreground">{label}</p>
         <p className="mt-0.5 break-words text-sm font-medium">
-          {value || "Not provided"}
+          {value || t("notProvided")}
         </p>
       </div>
     </div>

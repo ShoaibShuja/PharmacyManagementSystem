@@ -1,5 +1,7 @@
 "use client";
 
+import { useDisplayFormatter } from "@/i18n/use-display-formatter";
+import { useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
@@ -64,13 +66,6 @@ import type { MedicineCatalogItem } from "@/lib/medicines/types";
 import { cn } from "@/lib/utils";
 
 const queryKey = ["medicine-catalog"] as const;
-const dateFormatter = new Intl.DateTimeFormat("en", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
-
 type MedicineCatalogProps = {
   role: AppRole;
 };
@@ -80,6 +75,7 @@ type StatusFilter = "all" | "active" | "inactive";
 type SortOption = "name" | "stock-low" | "stock-high" | "expiry";
 
 export function MedicineCatalog({ role }: MedicineCatalogProps) {
+  const t = useTranslations();
   const canManage = role === "admin" || role === "pharmacist";
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
@@ -130,11 +126,11 @@ export function MedicineCatalog({ role }: MedicineCatalogProps) {
     },
     onSuccess: async () => {
       await refreshCatalog();
-      toast.success(editingMedicine ? "Medicine updated." : "Medicine added.");
+      toast.success(editingMedicine ? t("medicineUpdated") : t("medicineAdded"));
       setFormOpen(false);
       setEditingMedicine(null);
     },
-    onError: (error) => toast.error(getUserErrorMessage(error)),
+    onError: (error) => toast.error(getUserErrorMessage(t, error)),
   });
 
   const statusMutation = useMutation({
@@ -149,11 +145,11 @@ export function MedicineCatalog({ role }: MedicineCatalogProps) {
       await refreshCatalog();
       toast.success(
         variables.status === "inactive"
-          ? "Medicine deactivated."
-          : "Medicine restored.",
+          ? t("medicineDeactivated")
+          : t("medicineRestored"),
       );
     },
-    onError: (error) => toast.error(getUserErrorMessage(error)),
+    onError: (error) => toast.error(getUserErrorMessage(t, error)),
   });
 
   const categoryMutation = useMutation({
@@ -164,10 +160,10 @@ export function MedicineCatalog({ role }: MedicineCatalogProps) {
       }),
     onSuccess: async () => {
       await refreshCatalog();
-      toast.success("Category added.");
+      toast.success(t("categoryAdded"));
       setCategoryOpen(false);
     },
-    onError: (error) => toast.error(getUserErrorMessage(error)),
+    onError: (error) => toast.error(getUserErrorMessage(t, error)),
   });
 
   const filteredMedicines = useMemo(() => {
@@ -251,10 +247,11 @@ export function MedicineCatalog({ role }: MedicineCatalogProps) {
   if (catalogQuery.isError || !catalogQuery.data) {
     return (
       <ErrorState
-        title="Medicines could not be loaded"
+        title={t("medicinesCouldNotBeLoaded")}
         message={getUserErrorMessage(
+          t,
           catalogQuery.error,
-          "Medicine data is unavailable.",
+          t("medicineDataIsUnavailable"),
         )}
         onRetry={() => catalogQuery.refetch()}
       />
@@ -274,22 +271,22 @@ export function MedicineCatalog({ role }: MedicineCatalogProps) {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Medicines"
+        title={t("medicines")}
         description={
           canManage
-            ? "Manage medicine details and monitor batch availability."
-            : "Look up medicine availability, prices, batches, and expiry dates."
+            ? t("manageMedicineDetailsAndMonitorBatchAvailability")
+            : t("lookUpMedicineAvailabilityPricesBatchesAnd")
         }
         action={
           canManage ? (
             <div className="flex gap-2">
               <Button variant="outline" onClick={() => setCategoryOpen(true)}>
                 <Tags className="size-4" />
-                <span className="hidden sm:inline">Add category</span>
+                <span className="hidden sm:inline">{t("addCategory")}</span>
               </Button>
               <Button onClick={openAddForm}>
                 <Plus className="size-4" />
-                Add medicine
+                {t("addMedicine")}
               </Button>
             </div>
           ) : null
@@ -299,19 +296,19 @@ export function MedicineCatalog({ role }: MedicineCatalogProps) {
       <div className="grid gap-3 sm:grid-cols-3">
         <SummaryCard
           icon={Package}
-          label="Active medicines"
+          label={t("activeMedicines")}
           value={medicines.filter((medicine) => medicine.status === "active").length}
           tone="neutral"
         />
         <SummaryCard
           icon={AlertTriangle}
-          label="Low stock"
+          label={t("lowStock")}
           value={lowStockCount}
           tone={lowStockCount > 0 ? "warning" : "neutral"}
         />
         <SummaryCard
           icon={CalendarClock}
-          label={`Expiry alerts (${expiryAlertDays} days)`}
+          label={t("expiryAlertsDays", { v0: expiryAlertDays })}
           value={expiryCount}
           tone={expiryCount > 0 ? "danger" : "neutral"}
         />
@@ -327,8 +324,8 @@ export function MedicineCatalog({ role }: MedicineCatalogProps) {
                 setSearch(value);
                 setPage(1);
               }}
-              placeholder="Search name, category, barcode, or batch"
-              label="Search medicines"
+              placeholder={t("searchNameCategoryBarcodeOrBatch")}
+              label={t("searchMedicines")}
             />
             <Select
               value={stockFilter}
@@ -337,13 +334,13 @@ export function MedicineCatalog({ role }: MedicineCatalogProps) {
                 setPage(1);
               }}
             >
-              <SelectTrigger aria-label="Stock filter">
+              <SelectTrigger aria-label={t("stockFilter")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All stock</SelectItem>
-                <SelectItem value="low">Low stock</SelectItem>
-                <SelectItem value="expiring">Expiry alerts</SelectItem>
+                <SelectItem value="all">{t("allStock")}</SelectItem>
+                <SelectItem value="low">{t("lowStock")}</SelectItem>
+                <SelectItem value="expiring">{t("expiryAlerts")}</SelectItem>
               </SelectContent>
             </Select>
             <Select
@@ -357,10 +354,10 @@ export function MedicineCatalog({ role }: MedicineCatalogProps) {
                 setPage(1);
               }}
             >
-              <SelectTrigger aria-label="Category filter">
+              <SelectTrigger aria-label={t("categoryFilter")}>
                 <SelectValue>
                   {categories.find((category) => category.id === categoryFilter)?.name ??
-                    "All categories"}
+                    t("allCategories")}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent
@@ -373,8 +370,8 @@ export function MedicineCatalog({ role }: MedicineCatalogProps) {
               >
                 <Input
                   ref={categorySearchRef}
-                  aria-label="Search categories"
-                  placeholder="Search categories..."
+                  aria-label={t("searchCategories")}
+                  placeholder={t("searchCategories2")}
                   value={categorySearch}
                   onChange={(event) => setCategorySearch(event.target.value)}
                   onKeyDown={(event) => {
@@ -384,14 +381,14 @@ export function MedicineCatalog({ role }: MedicineCatalogProps) {
                   }}
                   className="mb-1"
                 />
-                <SelectItem value="all">All categories</SelectItem>
+                <SelectItem value="all">{t("allCategories")}</SelectItem>
                 {matchingCategories.map((category) => (
                   <SelectItem key={category.id} value={category.id}>
                     {category.name}
                   </SelectItem>
                 ))}
                 {categorySearch.trim() && matchingCategories.length === 0 ? (
-                  <p className="px-2 py-1.5 text-sm text-muted-foreground">No categories found.</p>
+                  <p className="px-2 py-1.5 text-sm text-muted-foreground">{t("noCategoriesFound")}</p>
                 ) : null}
               </SelectContent>
             </Select>
@@ -402,13 +399,13 @@ export function MedicineCatalog({ role }: MedicineCatalogProps) {
                 setPage(1);
               }}
             >
-              <SelectTrigger aria-label="Status filter">
+              <SelectTrigger aria-label={t("statusFilter")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="inactive">Inactive</SelectItem>
-                <SelectItem value="all">All statuses</SelectItem>
+                <SelectItem value="active">{t("active")}</SelectItem>
+                <SelectItem value="inactive">{t("inactive")}</SelectItem>
+                <SelectItem value="all">{t("allStatuses")}</SelectItem>
               </SelectContent>
             </Select>
             <Select
@@ -418,14 +415,14 @@ export function MedicineCatalog({ role }: MedicineCatalogProps) {
                 setPage(1);
               }}
             >
-              <SelectTrigger aria-label="Sort medicines">
+              <SelectTrigger aria-label={t("sortMedicines")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="name">Name A–Z</SelectItem>
-                <SelectItem value="stock-low">Lowest stock</SelectItem>
-                <SelectItem value="stock-high">Highest stock</SelectItem>
-                <SelectItem value="expiry">Nearest expiry</SelectItem>
+                <SelectItem value="name">{t("nameAZ")}</SelectItem>
+                <SelectItem value="stock-low">{t("lowestStock")}</SelectItem>
+                <SelectItem value="stock-high">{t("highestStock")}</SelectItem>
+                <SelectItem value="expiry">{t("nearestExpiry")}</SelectItem>
               </SelectContent>
             </Select>
             <Button
@@ -435,30 +432,30 @@ export function MedicineCatalog({ role }: MedicineCatalogProps) {
               disabled={activeFilterCount === 0 && search.length === 0}
             >
               <FilterX className="size-4" />
-              Clear
+              {t("clear")}
             </Button>
           </div>
 
           {filteredMedicines.length === 0 ? (
             <div className="p-6">
               <EmptyState
-                title={medicines.length === 0 ? "No medicines yet" : "No matches found"}
+                title={medicines.length === 0 ? t("noMedicinesYet") : t("noMatchesFound")}
                 description={
                   medicines.length === 0
                     ? canManage
-                      ? "Add the first medicine to start building the catalog."
-                      : "No medicines are available yet."
-                    : "Try changing the search or filters."
+                      ? t("addTheFirstMedicineToStartBuilding")
+                      : t("noMedicinesAreAvailableYet")
+                    : t("tryChangingTheSearchOrFilters")
                 }
                 action={
                   medicines.length === 0 && canManage ? (
                     <Button onClick={openAddForm}>
                       <Plus className="size-4" />
-                      Add medicine
+                      {t("addMedicine")}
                     </Button>
                   ) : medicines.length > 0 ? (
                     <Button variant="outline" onClick={clearFilters}>
-                      Clear filters
+                      {t("clearFilters")}
                     </Button>
                   ) : null
                 }
@@ -497,7 +494,6 @@ export function MedicineCatalog({ role }: MedicineCatalogProps) {
                 page={paginatedMedicines.page}
                 pageSize={pageSize}
                 totalItems={filteredMedicines.length}
-                itemLabel="medicines"
                 onPageChange={setPage}
                 onPageSizeChange={(value) => {
                   setPageSize(value);
@@ -559,16 +555,18 @@ function MedicineTable({
     status: "active" | "inactive",
   ) => void;
 }) {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Medicine</TableHead>
-          <TableHead>Category</TableHead>
-          <TableHead>Stock</TableHead>
-          <TableHead>Nearest expiry</TableHead>
-          <TableHead className="text-right">Default price</TableHead>
-          <TableHead className="w-36 text-right">Actions</TableHead>
+          <TableHead>{t("medicine")}</TableHead>
+          <TableHead>{t("category")}</TableHead>
+          <TableHead>{t("stock")}</TableHead>
+          <TableHead>{t("nearestExpiry")}</TableHead>
+          <TableHead className="text-end">{t("defaultPrice")}</TableHead>
+          <TableHead className="w-36 text-end">{t("actions")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -580,7 +578,7 @@ function MedicineTable({
             <TableCell>
               <button
                 type="button"
-                className="text-left font-medium hover:text-primary"
+                className="text-start font-medium hover:text-primary"
                 onClick={() => onView(medicine)}
               >
                 {medicine.brand_name}
@@ -594,31 +592,29 @@ function MedicineTable({
                 <MedicineAlerts medicine={medicine} />
               </div>
             </TableCell>
-            <TableCell>{medicine.category?.name ?? "Uncategorized"}</TableCell>
+            <TableCell>{medicine.category?.name ?? t("uncategorized")}</TableCell>
             <TableCell>
-              <span className="font-semibold">{medicine.saleableStock}</span>
+              <span className="font-semibold">{f.number(medicine.saleableStock)}</span>
               <span className="text-muted-foreground"> {medicine.unit}</span>
               <p className="text-xs text-muted-foreground">
-                Reorder at {medicine.reorder_threshold}
+                {t("reorderAt")} {f.number(medicine.reorder_threshold)}
               </p>
             </TableCell>
             <TableCell>
               {medicine.nearestExpiryDate
-                ? dateFormatter.format(
-                    new Date(`${medicine.nearestExpiryDate}T00:00:00Z`),
-                  )
-                : "No stock"}
+                ? f.dateTime(new Date(`${medicine.nearestExpiryDate}T00:00:00Z`), "dateOnly")
+                : t("noStock")}
             </TableCell>
-            <TableCell className="text-right font-medium">
-              {currencyCode} {medicine.default_selling_price.toFixed(2)}
+            <TableCell className="text-end font-medium">
+              {currencyCode} {f.number(medicine.default_selling_price, "amount")}
             </TableCell>
             <TableCell>
               <div className="flex justify-end gap-1">
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label={`View ${medicine.brand_name}`}
-                  title="View medicine"
+                  aria-label={t("view", { v0: medicine.brand_name })}
+                  title={t("viewMedicine")}
                   onClick={() => onView(medicine)}
                 >
                   <Eye className="size-4" />
@@ -628,8 +624,8 @@ function MedicineTable({
                     <Button
                       variant="ghost"
                       size="icon"
-                      aria-label={`Edit ${medicine.brand_name}`}
-                      title="Edit medicine"
+                      aria-label={t("edit", { v0: medicine.brand_name })}
+                      title={t("editMedicine")}
                       onClick={() => onEdit(medicine)}
                     >
                       <Pencil className="size-4" />
@@ -664,10 +660,12 @@ function MedicineMobileCard({
   onEdit: () => void;
   onStatusChange: (status: "active" | "inactive") => void;
 }) {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   return (
     <div className={cn("p-4", medicine.status === "inactive" && "opacity-60")}>
       <div className="flex items-start justify-between gap-4">
-        <button type="button" className="text-left" onClick={onView}>
+        <button type="button" className="text-start" onClick={onView}>
           <p className="font-semibold">{medicine.brand_name}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
             {[medicine.generic_name, medicine.strength, medicine.dosage_form]
@@ -676,7 +674,7 @@ function MedicineMobileCard({
           </p>
         </button>
         <span className="whitespace-nowrap text-sm font-semibold">
-          {currencyCode} {medicine.default_selling_price.toFixed(2)}
+          {currencyCode} {f.number(medicine.default_selling_price, "amount")}
         </span>
       </div>
       <div className="mt-3 flex flex-wrap gap-1">
@@ -684,32 +682,30 @@ function MedicineMobileCard({
       </div>
       <div className="mt-4 grid grid-cols-2 gap-3 rounded-lg bg-muted/50 p-3 text-sm">
         <div>
-          <p className="text-xs text-muted-foreground">Saleable stock</p>
+          <p className="text-xs text-muted-foreground">{t("saleableStock")}</p>
           <p className="font-semibold">
-            {medicine.saleableStock} {medicine.unit}
+            {f.number(medicine.saleableStock)} {medicine.unit}
           </p>
         </div>
         <div>
-          <p className="text-xs text-muted-foreground">Nearest expiry</p>
+          <p className="text-xs text-muted-foreground">{t("nearestExpiry")}</p>
           <p className="font-medium">
             {medicine.nearestExpiryDate
-              ? dateFormatter.format(
-                  new Date(`${medicine.nearestExpiryDate}T00:00:00Z`),
-                )
-              : "No stock"}
+              ? f.dateTime(new Date(`${medicine.nearestExpiryDate}T00:00:00Z`), "dateOnly")
+              : t("noStock")}
           </p>
         </div>
       </div>
       <div className="mt-3 flex justify-end gap-2">
         <Button variant="outline" size="sm" onClick={onView}>
           <Eye className="size-4" />
-          View
+          {t("view2")}
         </Button>
         {canManage ? (
           <>
             <Button variant="outline" size="sm" onClick={onEdit}>
               <Pencil className="size-4" />
-              Edit
+              {t("edit2")}
             </Button>
             <StatusAction
               medicine={medicine}
@@ -723,21 +719,22 @@ function MedicineMobileCard({
 }
 
 function MedicineAlerts({ medicine }: { medicine: MedicineCatalogItem }) {
+  const t = useTranslations();
   return (
     <>
       {medicine.status === "inactive" ? (
-        <Badge variant="secondary">Inactive</Badge>
+        <Badge variant="secondary">{t("inactive")}</Badge>
       ) : null}
       {medicine.isLowStock ? (
         <Badge className="border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-50">
-          Low stock
+          {t("lowStock")}
         </Badge>
       ) : null}
       {medicine.hasExpiredStock ? (
-        <Badge variant="destructive">Expired stock</Badge>
+        <Badge variant="destructive">{t("expiredStock")}</Badge>
       ) : medicine.isExpiringSoon ? (
         <Badge className="border-orange-200 bg-orange-50 text-orange-800 hover:bg-orange-50">
-          Expiring soon
+          {t("expiringSoon")}
         </Badge>
       ) : null}
     </>
@@ -754,6 +751,7 @@ function StatusAction({
     status: "active" | "inactive",
   ) => void;
 }) {
+  const t = useTranslations();
   const isActive = medicine.status === "active";
   return (
     <ConfirmDialog
@@ -763,28 +761,28 @@ function StatusAction({
           size={isActive ? "icon" : "sm"}
           aria-label={
             isActive
-              ? `Deactivate ${medicine.brand_name}`
-              : `Restore ${medicine.brand_name}`
+              ? t("deactivate", { v0: medicine.brand_name })
+              : t("restore", { v0: medicine.brand_name })
           }
-          title={isActive ? "Deactivate medicine" : "Restore medicine"}
+          title={isActive ? t("deactivateMedicine") : t("restoreMedicine")}
         >
           {isActive ? (
             <Archive className="size-4" />
           ) : (
             <>
               <RotateCcw className="size-4" />
-              Restore
+              {t("restore2")}
             </>
           )}
         </Button>
       }
-      title={isActive ? "Deactivate medicine?" : "Restore medicine?"}
+      title={isActive ? t("deactivateMedicine2") : t("restoreMedicine2")}
       description={
         isActive
-          ? "The medicine will remain in historical records but will be hidden from the active catalog."
-          : "The medicine will return to the active catalog and availability lookup."
+          ? t("theMedicineWillRemainInHistoricalRecords")
+          : t("theMedicineWillReturnToTheActive")
       }
-      confirmLabel={isActive ? "Deactivate" : "Restore"}
+      confirmLabel={isActive ? t("deactivate2") : t("restore2")}
       destructive={isActive}
       onConfirm={() =>
         onStatusChange(medicine, isActive ? "inactive" : "active")
@@ -804,6 +802,7 @@ function SummaryCard({
   value: number;
   tone: "neutral" | "warning" | "danger";
 }) {
+  const f = useDisplayFormatter();
   return (
     <div
       className={cn(
@@ -822,7 +821,7 @@ function SummaryCard({
         <Icon className="size-5" />
       </div>
       <div>
-        <p className="text-2xl font-semibold tracking-tight">{value}</p>
+        <p className="text-2xl font-semibold tracking-tight">{f.number(value)}</p>
         <p className="text-xs text-muted-foreground">{label}</p>
       </div>
     </div>

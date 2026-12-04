@@ -20,43 +20,43 @@ export type NavigationItem = {
 
 export const navigationItems: NavigationItem[] = [
   {
-    label: "Dashboard",
+    label: "dashboard",
     href: "/dashboard",
     icon: LayoutDashboard,
     roles: ["admin", "pharmacist", "cashier"],
   },
   {
-    label: "Medicines",
+    label: "medicines",
     href: "/medicines",
     icon: Package,
     roles: ["admin", "pharmacist", "cashier"],
   },
   {
-    label: "Sales",
+    label: "sales",
     href: "/sales",
     icon: ShoppingCart,
     roles: ["admin", "pharmacist", "cashier"],
   },
   {
-    label: "Suppliers",
+    label: "suppliers",
     href: "/suppliers",
     icon: Truck,
     roles: ["admin", "pharmacist"],
   },
   {
-    label: "Purchases",
+    label: "purchases",
     href: "/purchases",
     icon: ReceiptText,
     roles: ["admin", "pharmacist"],
   },
   {
-    label: "Reports",
+    label: "reports",
     href: "/reports",
     icon: ChartNoAxesCombined,
     roles: ["admin", "pharmacist"],
   },
   {
-    label: "Settings",
+    label: "settings",
     href: "/settings",
     icon: Settings,
     roles: ["admin", "pharmacist"],
@@ -74,7 +74,7 @@ export function getNavigationItems(role: AppRole) {
   return availableItems
     .map((item) =>
       item.href === "/sales"
-        ? { ...item, label: "New Sale", primary: true }
+        ? { ...item, label: "newSale", primary: true }
         : item,
     )
     .sort(

@@ -7,6 +7,20 @@ sales, expiry warnings, low-stock warnings, and basic reports. It does not
 manage prescriptions, patient records, insurance, accounting, loyalty points,
 or multiple branches.
 
+## Change the Language
+
+Use the language list on the sign-in or password recovery page, or in the top
+bar after signing in. Select the language icon and choose **English**, **فارسی**,
+or **پښتو**. The browser
+remembers your choice, and you can switch languages during a sale without
+losing items in the cart.
+
+Dari and Pashto screens read right to left. The app uses the Gregorian calendar
+and your pharmacy's configured currency. Date-picker controls follow your
+browser's formatting. Receipts and reports use the language selected when you
+print or download them. Names and notes appear as entered. PDFs render Dari and
+Pashto text as images. Use CSV to copy report rows into a spreadsheet.
+
 ## Who Can Use It
 
 | Role | Main access |
@@ -173,6 +187,8 @@ insurance, multi-branch management, loyalty programmes, full accounting, and
 AI demand forecasting unless the product scope is formally changed.
 
 ## Change History
+
+- **Languages** The app now offers English, Afghan Farsi (Dari), and Pashto, with translated screens, receipts, and reports.
 
 - **Settings layout update:** the staff table uses its width without extra space after the Edit button.
 

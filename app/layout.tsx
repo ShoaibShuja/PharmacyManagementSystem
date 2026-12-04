@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { getDirection } from "@/i18n/locale";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -22,23 +25,30 @@ function isModuleFailure(value){var text=message(value);for(var index=0;index<pa
 addEventListener("error",function(event){var target=event.target;if(target&&target!==window){var tag=target.tagName;if((tag==="SCRIPT"||tag==="LINK")&&String(target.src||target.href||"").indexOf("/_next/static/")!==-1){recover();return;}}if(isModuleFailure(event.error||event.message))recover();},true);
 addEventListener("unhandledrejection",function(event){if(isModuleFailure(event.reason))recover();});})();`;
 
-export const metadata: Metadata = {
-  applicationName: "Darman",
-  title: {
-    default: "Darman",
-    template: "%s | Darman",
-  },
-  description: "Simple pharmacy inventory, sales, purchasing, and reporting.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return {
+    applicationName: "Darman",
+    title: {
+      default: "Darman",
+      template: "%s | Darman",
+    },
+    description: t("simplePharmacyInventorySalesPurchasingAndReporting"),
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
+  const dir = getDirection(locale);
+
   return (
     <html
-      lang="en"
+      lang={locale}
+      dir={dir}
       className={`${geistSans.variable} h-full antialiased`}
       suppressHydrationWarning
     >
@@ -47,10 +57,12 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: assetRecoveryScript }} />
       </head>
       <body className="min-h-full bg-background text-foreground">
-        <ThemeProvider>
-          <QueryProvider>{children}</QueryProvider>
-          <Toaster position="top-right" richColors closeButton />
-        </ThemeProvider>
+        <NextIntlClientProvider>
+          <ThemeProvider>
+            <QueryProvider>{children}</QueryProvider>
+            <Toaster dir={dir} position={dir === "rtl" ? "top-left" : "top-right"} richColors closeButton />
+          </ThemeProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Noto Sans Arabic";
+  src: url("/fonts/noto-sans-arabic.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+html[dir="rtl"] body {
+  font-family: "Noto Sans Arabic", var(--font-geist-sans), Arial, sans-serif;
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
@@ -106,7 +117,7 @@ html {
 }
 
 body {
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, "Noto Sans Arabic", Helvetica, sans-serif;
   transition: background-color 180ms ease, color 180ms ease;
 }
 

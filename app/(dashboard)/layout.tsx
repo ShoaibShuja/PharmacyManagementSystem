@@ -13,7 +13,7 @@ export default async function DashboardLayout({
   return (
     <div className="min-h-screen">
       <Sidebar profile={profile} email={email} />
-      <div className="lg:pl-64">
+      <div className="lg:ps-64">
         <AppHeader profile={profile} email={email} />
         <main className="p-4 sm:p-6 lg:p-8">{children}</main>
       </div>

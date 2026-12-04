@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
@@ -18,6 +19,7 @@ export function MobileNavigation({
   profile: UserProfile;
   email: string;
 }) {
+  const t = useTranslations();
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
   const navigationItems = getNavigationItems(profile.role).filter(
@@ -31,7 +33,7 @@ export function MobileNavigation({
         size="icon"
         variant="ghost"
         className="lg:hidden"
-        aria-label="Open navigation"
+        aria-label={t("openNavigation")}
         aria-expanded={isOpen}
         onClick={() => setIsOpen(true)}
       >
@@ -41,7 +43,7 @@ export function MobileNavigation({
         <div className="fixed inset-0 z-50 lg:hidden">
           <button
             className="absolute inset-0 bg-black/40"
-            aria-label="Close navigation"
+            aria-label={t("closeNavigation")}
             onClick={() => setIsOpen(false)}
           />
           <aside className="relative flex h-full w-[min(18rem,calc(100vw-2rem))] flex-col bg-card shadow-xl">
@@ -53,7 +55,7 @@ export function MobileNavigation({
               <Button
                 size="icon"
                 variant="ghost"
-                aria-label="Close navigation"
+                aria-label={t("closeNavigation")}
                 onClick={() => setIsOpen(false)}
               >
                 <X className="size-5" />
@@ -80,7 +82,7 @@ export function MobileNavigation({
                     )}
                   >
                     <item.icon className="size-4" />
-                    {item.label}
+                    {t(item.label)}
                   </Link>
                 );
               })}

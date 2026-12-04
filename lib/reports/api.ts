@@ -68,7 +68,7 @@ export async function getReportsPageData(): Promise<ReportsPageData> {
   const sellers = await getSaleSellers(sales.map((sale) => sale.id));
 
   return {
-    sales: sales.map((sale) => ({ ...sale, sellerName: sellers.get(sale.id) ?? "Unknown" })),
+    sales: sales.map((sale) => ({ ...sale, sellerName: sellers.get(sale.id) ?? null })),
     saleItems: saleItemsResult.data ?? [],
     medicines: medicinesResult.data ?? [],
     batches: batchesResult.data ?? [],
