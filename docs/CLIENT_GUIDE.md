@@ -101,8 +101,9 @@ lists.
 ## Settings
 
 Only Admins can edit pharmacy name, address, phone, currency, receipt message,
-and expiry-alert period. Pharmacists can view these settings. Admins can also
-change another existing staff member's role; they cannot change their own role.
+and expiry-alert period. Pharmacists can view these settings. Admins can create staff accounts and change another staff member's role; they cannot change their own role.
+
+To create an account, open **Settings**, select **Add user**, enter the staff member's name, email and password, choose a role, and select **Create account**. Share the password securely. If the selected role could not be applied, the account is created as Cashier and you can change its role in the user list.
 
 ## File Uploads
 
@@ -125,10 +126,11 @@ The technical owner should follow `docs/DEPLOYMENT.md`. The live site needs:
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or the legacy anon key, not both)
+- `SUPABASE_SERVICE_ROLE_KEY`, a secret server-only key needed to create accounts
 
 Before going live, apply all Supabase migrations in order, create Admin,
 Pharmacist, and Cashier test accounts, and complete the manual QA checklist.
-Never place a service-role key in the website environment.
+Keep the service-role key secret: configure it only as a server environment variable, never with a `NEXT_PUBLIC_` prefix or in source code.
 
 ## Common Problems
 
@@ -162,6 +164,8 @@ insurance, multi-branch management, loyalty programmes, full accounting, and
 AI demand forecasting unless the product scope is formally changed.
 
 ## Change History
+
+- **Staff account update:** Admins can create staff accounts from Settings.
 
 - **Sale attribution update:** sales history, sales reports, and sales exports show who completed each sale.
 
