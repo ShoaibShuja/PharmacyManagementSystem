@@ -1,5 +1,7 @@
 "use client";
 
+import { useDisplayFormatter } from "@/i18n/use-display-formatter";
+import { useLocale, useTranslations } from "next-intl";
 import { Download, Plus, Printer } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -11,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { getDirection } from "@/i18n/locale";
 import type { SaleReceipt } from "@/lib/sales/types";
 
 type ReceiptSettings = {
@@ -34,113 +37,61 @@ export function ReceiptDialog({
   onOpenChange: (open: boolean) => void;
   onStartNextSale: () => void;
 }) {
+  const t = useTranslations();
+  const f = useDisplayFormatter();
+  const locale = useLocale();
   if (!receipt) return null;
   const activeReceipt = receipt;
+  const dir = getDirection(locale);
+  const money = (value: number) => `${settings.currencyCode} ${f.number(value, "amount")}`;
+  const details = [
+    { label: t("receipt"), value: receipt.sale_number },
+    { label: t("date"), value: f.dateTime(new Date(receipt.completed_at), "dateTime") },
+    { label: t("payment"), value: t(receipt.payment_method) },
+  ];
+  const items = receipt.items.map((item) => ({
+    id: item.id,
+    label: item.medicine_name ?? t("unknownMedicine"),
+    value: money(item.line_total),
+    batch: t("receiptItemBatch", {
+      quantity: item.quantity,
+      price: f.number(item.unit_price, "amount"),
+      batch: `\u2068${item.batch_number ?? t("notRecorded")}\u2069`,
+    }),
+  }));
+  const totals = [
+    { label: t("subtotal"), value: money(receipt.subtotal) },
+    { label: t("discount"), value: money(receipt.discount_amount) },
+    { label: t("total"), value: money(receipt.total_amount) },
+  ];
 
   async function downloadPdf() {
     try {
-      const { jsPDF } = await import("jspdf");
-      const document = new jsPDF({
-        orientation: "portrait",
-        unit: "mm",
-        format: [80, 180],
+      const { downloadReceiptPdf } = await import("@/lib/sales/receipt-pdf");
+      await downloadReceiptPdf({
+        filename: activeReceipt.sale_number,
+        direction: dir,
+        identity: [settings.pharmacyName, settings.address, settings.phone],
+        details,
+        items,
+        totals,
+        footer: settings.receiptFooter,
       });
-      let y = 10;
-
-      document.setFontSize(15);
-      document.text(settings.pharmacyName, 40, y, { align: "center" });
-      y += 6;
-      document.setFontSize(8);
-      if (settings.address) {
-        document.text(settings.address, 40, y, {
-          align: "center",
-          maxWidth: 68,
-        });
-        y += 5;
-      }
-      if (settings.phone) {
-        document.text(settings.phone, 40, y, { align: "center" });
-        y += 5;
-      }
-
-      document.line(6, y, 74, y);
-      y += 5;
-      document.text(`Receipt: ${activeReceipt.sale_number}`, 6, y);
-      y += 4;
-      document.text(
-        `Date: ${new Date(activeReceipt.completed_at).toLocaleString()}`,
-        6,
-        y,
-      );
-      y += 4;
-      document.text(`Payment: ${activeReceipt.payment_method}`, 6, y);
-      y += 5;
-      document.line(6, y, 74, y);
-      y += 5;
-
-      for (const item of activeReceipt.items) {
-        document.setFontSize(8);
-        document.text(item.medicine_name, 6, y, { maxWidth: 45 });
-        document.text(
-          `${settings.currencyCode} ${item.line_total.toFixed(2)}`,
-          74,
-          y,
-          { align: "right" },
-        );
-        y += 4;
-        document.setFontSize(7);
-        document.text(
-          `${item.quantity} x ${item.unit_price.toFixed(2)} · Batch ${item.batch_number}`,
-          8,
-          y,
-        );
-        y += 5;
-      }
-
-      document.line(6, y, 74, y);
-      y += 5;
-      document.setFontSize(8);
-      document.text("Subtotal", 40, y);
-      document.text(activeReceipt.subtotal.toFixed(2), 74, y, { align: "right" });
-      y += 4;
-      document.text("Discount", 40, y);
-      document.text(activeReceipt.discount_amount.toFixed(2), 74, y, {
-        align: "right",
-      });
-      y += 5;
-      document.setFontSize(11);
-      document.text("Total", 40, y);
-      document.text(
-        `${settings.currencyCode} ${activeReceipt.total_amount.toFixed(2)}`,
-        74,
-        y,
-        { align: "right" },
-      );
-      y += 8;
-
-      if (settings.receiptFooter) {
-        document.setFontSize(7);
-        document.text(settings.receiptFooter, 40, y, {
-          align: "center",
-          maxWidth: 68,
-        });
-      }
-
-      document.save(`${activeReceipt.sale_number}.pdf`);
     } catch {
-      toast.error("The PDF receipt could not be generated.");
+      toast.error(t("thePdfReceiptCouldNotBeGenerated"));
     }
   }
 
-  function printReceipt() {
+  async function printReceipt() {
     const printWindow = window.open("", "_blank", "width=420,height=720");
     if (!printWindow) {
-      toast.error("Allow pop-ups to print the receipt.");
+      toast.error(t("allowPopUpsToPrintTheReceipt"));
       return;
     }
 
-    printWindow.document.write(buildReceiptHtml(activeReceipt, settings));
+    printWindow.document.write(buildReceiptHtml(activeReceipt.sale_number, settings, locale, dir, details, items, totals));
     printWindow.document.close();
+    await printWindow.document.fonts.ready;
     printWindow.focus();
     printWindow.print();
   }
@@ -149,9 +100,9 @@ export function ReceiptDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Sale completed</DialogTitle>
+          <DialogTitle>{t("saleCompleted2")}</DialogTitle>
           <DialogDescription>
-            Receipt {receipt.sale_number}
+            {t("receipt")} <bdi dir="ltr">{receipt.sale_number}</bdi>
           </DialogDescription>
         </DialogHeader>
 
@@ -159,55 +110,33 @@ export function ReceiptDialog({
           <div className="text-center">
             <p className="text-lg font-bold">{settings.pharmacyName}</p>
             {settings.address ? (
-              <p className="mt-1 text-xs text-muted-foreground">{settings.address}</p>
+              <p className="mt-1 text-xs text-muted-foreground"><bdi>{settings.address}</bdi></p>
             ) : null}
             {settings.phone ? (
-              <p className="text-xs text-muted-foreground">{settings.phone}</p>
+              <p className="text-xs text-muted-foreground"><bdi dir="ltr">{settings.phone}</bdi></p>
             ) : null}
           </div>
 
           <div className="my-4 border-y border-dashed py-3 text-xs">
-            <ReceiptRow label="Receipt" value={receipt.sale_number} />
-            <ReceiptRow
-              label="Date"
-              value={new Date(receipt.completed_at).toLocaleString()}
-            />
-            <ReceiptRow
-              label="Payment"
-              value={capitalize(receipt.payment_method)}
-            />
+            {details.map((row) => <ReceiptRow key={row.label} {...row} />)}
           </div>
 
           <div className="space-y-3">
-            {receipt.items.map((item) => (
+            {items.map((item) => (
               <div key={item.id}>
                 <div className="flex justify-between gap-4 font-medium">
-                  <span>{item.medicine_name}</span>
-                  <span>{item.line_total.toFixed(2)}</span>
+                  <bdi>{item.label}</bdi>
+                  <bdi>{item.value}</bdi>
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  {item.quantity} × {item.unit_price.toFixed(2)} · Batch{" "}
-                  {item.batch_number}
-                </p>
+                <p className="text-xs text-muted-foreground">{item.batch}</p>
               </div>
             ))}
           </div>
 
           <div className="mt-4 space-y-2 border-t border-dashed pt-3">
-            <ReceiptRow
-              label="Subtotal"
-              value={`${settings.currencyCode} ${receipt.subtotal.toFixed(2)}`}
-            />
-            <ReceiptRow
-              label="Discount"
-              value={`${settings.currencyCode} ${receipt.discount_amount.toFixed(2)}`}
-            />
-            <div className="flex justify-between text-base font-bold">
-              <span>Total</span>
-              <span>
-                {settings.currencyCode} {receipt.total_amount.toFixed(2)}
-              </span>
-            </div>
+            {totals.map((row, index) => (
+              <ReceiptRow key={row.label} {...row} strong={index === totals.length - 1} />
+            ))}
           </div>
 
           {settings.receiptFooter ? (
@@ -221,7 +150,7 @@ export function ReceiptDialog({
           <div className="flex gap-2">
             <Button variant="outline" onClick={printReceipt}>
               <Printer className="size-4" />
-              Print
+              {t("print")}
             </Button>
             <Button variant="outline" onClick={downloadPdf}>
               <Download className="size-4" />
@@ -230,7 +159,7 @@ export function ReceiptDialog({
           </div>
           <Button onClick={onStartNextSale}>
             <Plus className="size-4" />
-            Start next sale
+            {t("startNextSale")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -238,18 +167,16 @@ export function ReceiptDialog({
   );
 }
 
-function ReceiptRow({ label, value }: { label: string; value: string }) {
+function ReceiptRow({ label, value, strong }: ReceiptRowData & { strong?: boolean }) {
   return (
-    <div className="flex justify-between gap-4">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="text-right">{value}</span>
+    <div className={strong ? "flex justify-between gap-4 text-base font-bold" : "flex justify-between gap-4"}>
+      <span>{label}</span>
+      <bdi className="text-end">{value}</bdi>
     </div>
   );
 }
 
-function capitalize(value: string) {
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
+type ReceiptRowData = { label: string; value: string };
 
 function escapeHtml(value: string) {
   return value.replace(
@@ -266,25 +193,25 @@ function escapeHtml(value: string) {
 }
 
 function buildReceiptHtml(
-  receipt: SaleReceipt,
+  number: string,
   settings: ReceiptSettings,
+  locale: string,
+  dir: "ltr" | "rtl",
+  details: ReceiptRowData[],
+  items: Array<ReceiptRowData & { batch: string }>,
+  totals: ReceiptRowData[],
 ) {
-  const items = receipt.items
-    .map(
-      (item) => `
-        <div class="item">
-          <div class="row strong"><span>${escapeHtml(item.medicine_name)}</span><span>${item.line_total.toFixed(2)}</span></div>
-          <div class="muted">${item.quantity} x ${item.unit_price.toFixed(2)} | Batch ${escapeHtml(item.batch_number)}</div>
-        </div>`,
-    )
-    .join("");
+  const row = ({ label, value }: ReceiptRowData, classes = "") =>
+    `<div class="row ${classes}"><bdi>${escapeHtml(label)}</bdi><bdi>${escapeHtml(value)}</bdi></div>`;
 
   return `<!doctype html>
-    <html>
+    <html lang="${escapeHtml(locale)}" dir="${dir}">
       <head>
-        <title>${escapeHtml(receipt.sale_number)}</title>
+        <meta charset="utf-8">
+        <title>${escapeHtml(number)}</title>
         <style>
-          body { font-family: Arial, sans-serif; color: #111; margin: 0; padding: 20px; }
+          @font-face { font-family: "Noto Sans Arabic"; src: url("/fonts/noto-sans-arabic.woff2") format("woff2"); font-weight: 400 700; }
+          body { font-family: Arial, "Noto Sans Arabic", sans-serif; color: #111; margin: 0; padding: 20px; }
           .receipt { max-width: 320px; margin: auto; font-size: 12px; }
           h1 { font-size: 18px; text-align: center; margin: 0 0 4px; }
           .center { text-align: center; }
@@ -292,27 +219,23 @@ function buildReceiptHtml(
           .divider { border-top: 1px dashed #777; margin: 12px 0; }
           .row { display: flex; justify-content: space-between; gap: 12px; margin: 3px 0; }
           .strong { font-weight: 700; }
-          .item { margin: 10px 0; }
+          .item { margin: 10px 0; break-inside: avoid; }
           .total { font-size: 16px; font-weight: 700; }
           @media print { body { padding: 0; } }
         </style>
       </head>
       <body>
         <div class="receipt">
-          <h1>${escapeHtml(settings.pharmacyName)}</h1>
-          ${settings.address ? `<div class="center muted">${escapeHtml(settings.address)}</div>` : ""}
-          ${settings.phone ? `<div class="center muted">${escapeHtml(settings.phone)}</div>` : ""}
+          <h1><bdi>${escapeHtml(settings.pharmacyName)}</bdi></h1>
+          ${settings.address ? `<div class="center muted"><bdi>${escapeHtml(settings.address)}</bdi></div>` : ""}
+          ${settings.phone ? `<div class="center muted"><bdi dir="ltr">${escapeHtml(settings.phone)}</bdi></div>` : ""}
           <div class="divider"></div>
-          <div class="row"><span>Receipt</span><span>${escapeHtml(receipt.sale_number)}</span></div>
-          <div class="row"><span>Date</span><span>${escapeHtml(new Date(receipt.completed_at).toLocaleString())}</span></div>
-          <div class="row"><span>Payment</span><span>${escapeHtml(capitalize(receipt.payment_method))}</span></div>
+          ${details.map((detail) => row(detail)).join("")}
           <div class="divider"></div>
-          ${items}
+          ${items.map((item) => `<div class="item">${row(item, "strong")}<div class="muted">${escapeHtml(item.batch)}</div></div>`).join("")}
           <div class="divider"></div>
-          <div class="row"><span>Subtotal</span><span>${settings.currencyCode} ${receipt.subtotal.toFixed(2)}</span></div>
-          <div class="row"><span>Discount</span><span>${settings.currencyCode} ${receipt.discount_amount.toFixed(2)}</span></div>
-          <div class="row total"><span>Total</span><span>${settings.currencyCode} ${receipt.total_amount.toFixed(2)}</span></div>
-          ${settings.receiptFooter ? `<div class="divider"></div><div class="center muted">${escapeHtml(settings.receiptFooter)}</div>` : ""}
+          ${totals.map((total, index) => row(total, index === totals.length - 1 ? "total" : "")).join("")}
+          ${settings.receiptFooter ? `<div class="divider"></div><div class="center muted"><bdi>${escapeHtml(settings.receiptFooter)}</bdi></div>` : ""}
         </div>
       </body>
     </html>`;

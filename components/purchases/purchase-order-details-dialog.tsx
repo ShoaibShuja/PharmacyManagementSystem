@@ -1,5 +1,8 @@
 "use client";
 
+import { useDisplayFormatter } from "@/i18n/use-display-formatter";
+import { getValidationMessage } from "@/lib/errors";
+import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   CalendarDays,
@@ -39,21 +42,6 @@ import {
 import type { PurchaseOrderDetail } from "@/lib/purchases/types";
 import { cn } from "@/lib/utils";
 
-const dateFormatter = new Intl.DateTimeFormat("en", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
-
-const dateTimeFormatter = new Intl.DateTimeFormat("en", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-});
-
 export function PurchaseOrderDetailsDialog({
   order,
   currencyCode,
@@ -71,6 +59,8 @@ export function PurchaseOrderDetailsDialog({
   onStatusChange: (status: "ordered" | "cancelled") => void;
   onReceive: (values: PurchaseDeliveryFormValues) => void;
 }) {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   const [deliveryOpen, setDeliveryOpen] = useState(false);
   if (!order) return null;
 
@@ -79,11 +69,11 @@ export function PurchaseOrderDetailsDialog({
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-4xl">
           <DialogHeader>
-            <div className="flex flex-wrap items-start justify-between gap-3 pr-8">
+            <div className="flex flex-wrap items-start justify-between gap-3 pe-8">
               <div>
                 <DialogTitle>{order.order_number}</DialogTitle>
                 <DialogDescription>
-                  Created {dateTimeFormatter.format(new Date(order.created_at))}
+                  {t("created")} {f.dateTime(new Date(order.created_at), "dateTime")}
                 </DialogDescription>
               </div>
               <StatusBadge status={order.status} />
@@ -93,24 +83,22 @@ export function PurchaseOrderDetailsDialog({
           <div className="grid gap-3 sm:grid-cols-3">
             <Info
               icon={Truck}
-              label="Supplier"
-              value={order.supplier?.name ?? "Unknown supplier"}
+              label={t("supplier")}
+              value={order.supplier?.name ?? t("unknownSupplier")}
             />
             <Info
               icon={CalendarDays}
-              label="Expected"
+              label={t("expected")}
               value={
                 order.expected_date
-                  ? dateFormatter.format(
-                      new Date(`${order.expected_date}T00:00:00Z`),
-                    )
-                  : "Not set"
+                  ? f.dateTime(new Date(`${order.expected_date}T00:00:00Z`), "dateOnly")
+                  : t("notSet")
               }
             />
             <Info
               icon={PackageCheck}
-              label="Units"
-              value={`${order.totalUnits} ordered`}
+              label={t("units2")}
+              value={t("orderedCount", { count: order.totalUnits })}
             />
           </div>
 
@@ -118,11 +106,11 @@ export function PurchaseOrderDetailsDialog({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Medicine</TableHead>
-                  <TableHead>Quantity</TableHead>
-                  <TableHead className="text-right">Unit cost</TableHead>
-                  <TableHead className="text-right">Selling price</TableHead>
-                  <TableHead className="text-right">Line total</TableHead>
+                  <TableHead>{t("medicine")}</TableHead>
+                  <TableHead>{t("quantity")}</TableHead>
+                  <TableHead className="text-end">{t("unitCost")}</TableHead>
+                  <TableHead className="text-end">{t("sellingPrice")}</TableHead>
+                  <TableHead className="text-end">{t("lineTotal")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -130,7 +118,7 @@ export function PurchaseOrderDetailsDialog({
                   <TableRow key={item.id}>
                     <TableCell>
                       <p className="font-medium">
-                        {item.medicine?.brand_name ?? "Unknown medicine"}
+                        {item.medicine?.brand_name ?? t("unknownMedicine")}
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {[item.medicine?.generic_name, item.medicine?.strength]
@@ -139,18 +127,18 @@ export function PurchaseOrderDetailsDialog({
                       </p>
                     </TableCell>
                     <TableCell>
-                      {item.received_quantity}/{item.ordered_quantity}{" "}
+                      {f.number(item.received_quantity)}/{f.number(item.ordered_quantity)}{" "}
                       {item.medicine?.unit ?? "units"}
                     </TableCell>
-                    <TableCell className="text-right">
-                      {currencyCode} {item.unit_cost.toFixed(2)}
+                    <TableCell className="text-end">
+                      {currencyCode} {f.number(item.unit_cost, "amount")}
                     </TableCell>
-                    <TableCell className="text-right">
-                      {currencyCode} {item.intended_selling_price.toFixed(2)}
+                    <TableCell className="text-end">
+                      {currencyCode} {f.number(item.intended_selling_price, "amount")}
                     </TableCell>
-                    <TableCell className="text-right font-medium">
+                    <TableCell className="text-end font-medium">
                       {currencyCode}{" "}
-                      {(item.ordered_quantity * item.unit_cost).toFixed(2)}
+                      {f.number((item.ordered_quantity * item.unit_cost), "amount")}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -161,19 +149,19 @@ export function PurchaseOrderDetailsDialog({
           <div className="grid gap-4 sm:grid-cols-[1fr_18rem]">
             <div className="rounded-lg border bg-muted/25 p-4">
               <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                Notes
+                {t("notes")}
               </p>
               <p className="mt-2 whitespace-pre-wrap text-sm">
-                {order.notes || "No notes were added."}
+                {order.notes || t("noNotesWereAdded")}
               </p>
             </div>
             <div className="space-y-2 rounded-lg border p-4 text-sm">
-              <Row label="Subtotal" value={`${currencyCode} ${order.subtotal.toFixed(2)}`} />
-              <Row label="Discount" value={`${currencyCode} ${order.discount_amount.toFixed(2)}`} />
-              <Row label="Tax" value={`${currencyCode} ${order.tax_amount.toFixed(2)}`} />
+              <Row label={t("subtotal")} value={`${currencyCode} ${f.number(order.subtotal, "amount")}`} />
+              <Row label={t("discount")} value={`${currencyCode} ${f.number(order.discount_amount, "amount")}`} />
+              <Row label={t("tax")} value={`${currencyCode} ${f.number(order.tax_amount, "amount")}`} />
               <div className="flex justify-between border-t pt-3 text-base font-semibold">
-                <span>Total</span>
-                <span>{currencyCode} {order.total_amount.toFixed(2)}</span>
+                <span>{t("total")}</span>
+                <span>{currencyCode} {f.number(order.total_amount, "amount")}</span>
               </div>
             </div>
           </div>
@@ -185,20 +173,20 @@ export function PurchaseOrderDetailsDialog({
                   trigger={
                     <Button variant="outline" disabled={isPending}>
                       <XCircle className="size-4" />
-                      Cancel order
+                      {t("cancelOrder")}
                     </Button>
                   }
-                  title="Cancel this purchase order?"
-                  description="The draft will be kept for history and cannot be ordered or delivered."
-                  confirmLabel="Cancel order"
+                  title={t("cancelThisPurchaseOrder")}
+                  description={t("theDraftWillBeKeptForHistory")}
+                  confirmLabel={t("cancelOrder")}
                   destructive
                   onConfirm={() => onStatusChange("cancelled")}
                 />
                 <ConfirmDialog
-                  trigger={<Button disabled={isPending}><Send className="size-4" />Mark ordered</Button>}
-                  title="Mark this purchase order as ordered?"
-                  description="Confirm that the order has been sent to the supplier. Item details cannot be edited after this step."
-                  confirmLabel="Mark ordered"
+                  trigger={<Button disabled={isPending}><Send className="size-4" />{t("markOrdered")}</Button>}
+                  title={t("markThisPurchaseOrderAsOrdered")}
+                  description={t("confirmThatTheOrderHasBeenSent")}
+                  confirmLabel={t("markOrdered")}
                   onConfirm={() => onStatusChange("ordered")}
                 />
               </>
@@ -209,12 +197,12 @@ export function PurchaseOrderDetailsDialog({
                   trigger={
                     <Button variant="outline" disabled={isPending}>
                       <XCircle className="size-4" />
-                      Cancel order
+                      {t("cancelOrder")}
                     </Button>
                   }
-                  title="Cancel this ordered purchase?"
-                  description="Use this only if the supplier will not deliver the order."
-                  confirmLabel="Cancel order"
+                  title={t("cancelThisOrderedPurchase")}
+                  description={t("useThisOnlyIfTheSupplierWill")}
+                  confirmLabel={t("cancelOrder")}
                   destructive
                   onConfirm={() => onStatusChange("cancelled")}
                 />
@@ -223,7 +211,7 @@ export function PurchaseOrderDetailsDialog({
                   onClick={() => setDeliveryOpen(true)}
                 >
                   <PackageCheck className="size-4" />
-                  Confirm delivery
+                  {t("confirmDelivery")}
                 </Button>
               </>
             ) : null}
@@ -255,6 +243,8 @@ function DeliveryDialog({
   isPending: boolean;
   onSubmit: (values: PurchaseDeliveryFormValues) => void;
 }) {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   const form = useForm<PurchaseDeliveryFormValues>({
     resolver: zodResolver(purchaseDeliverySchema),
     defaultValues: { deliveries: [] },
@@ -277,10 +267,9 @@ function DeliveryDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Confirm delivery</DialogTitle>
+          <DialogTitle>{t("confirmDelivery")}</DialogTitle>
           <DialogDescription>
-            Enter the physical batch number and expiry date printed on each
-            delivered medicine. This action adds stock and cannot be repeated.
+            {t("enterThePhysicalBatchNumberAndExpiry")}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -295,43 +284,42 @@ function DeliveryDialog({
             >
               <div>
                 <p className="font-medium">
-                  {item.medicine?.brand_name ?? "Unknown medicine"}
+                  {item.medicine?.brand_name ?? t("unknownMedicine")}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Receiving {item.ordered_quantity} {item.medicine?.unit ?? "units"}
+                  {t("receiving")} {f.number(item.ordered_quantity)} {item.medicine?.unit ?? "units"}
                 </p>
               </div>
               <div className="grid gap-2">
-                <Label>Batch number</Label>
+                <Label>{t("batchNumber")}</Label>
                 <Input
-                  aria-label={`Batch number for ${item.medicine?.brand_name ?? `item ${index + 1}`}`}
+                  aria-label={t("batchNumberFor", { v0: item.medicine?.brand_name ?? t("itemNumber", { index: index + 1 }) })}
                   {...form.register(`deliveries.${index}.batch_number`)}
                 />
                 {form.formState.errors.deliveries?.[index]?.batch_number?.message ? (
                   <p className="text-xs text-destructive">
-                    {form.formState.errors.deliveries[index]?.batch_number?.message}
+                    {getValidationMessage(t, form.formState.errors.deliveries[index]?.batch_number?.message)}
                   </p>
                 ) : null}
               </div>
               <div className="grid gap-2">
-                <Label>Expiry date</Label>
+                <Label>{t("expiryDate")}</Label>
                 <Input
-                  aria-label={`Expiry date for ${item.medicine?.brand_name ?? `item ${index + 1}`}`}
+                  aria-label={t("expiryDateFor", { v0: item.medicine?.brand_name ?? t("itemNumber", { index: index + 1 }) })}
                   type="date"
                   min={today}
                   {...form.register(`deliveries.${index}.expiry_date`)}
                 />
                 {form.formState.errors.deliveries?.[index]?.expiry_date?.message ? (
                   <p className="text-xs text-destructive">
-                    {form.formState.errors.deliveries[index]?.expiry_date?.message}
+                    {getValidationMessage(t, form.formState.errors.deliveries[index]?.expiry_date?.message)}
                   </p>
                 ) : null}
               </div>
             </div>
           ))}
           <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-            Delivery creates inventory batches for all items and marks the order
-            as delivered. Verify quantities, batch numbers, and expiry dates first.
+            {t("deliveryCreatesInventoryBatchesForAllItems")}
           </div>
           <DialogFooter className="gap-2">
             <Button
@@ -339,11 +327,11 @@ function DeliveryDialog({
               variant="outline"
               onClick={() => onOpenChange(false)}
             >
-              Go back
+              {t("goBack")}
             </Button>
             <Button type="submit" disabled={isPending}>
               {isPending ? <LoaderCircle className="size-4 animate-spin" /> : null}
-              Add stock and deliver
+              {t("addStockAndDeliver")}
             </Button>
           </DialogFooter>
         </form>
@@ -357,11 +345,12 @@ export function StatusBadge({
 }: {
   status: PurchaseOrderDetail["status"];
 }) {
+  const t = useTranslations();
   const label =
     status === "received"
-      ? "Delivered"
+      ? t("delivered")
       : status === "partially_received"
-        ? "Partially delivered"
+        ? t("partiallyDelivered")
         : status[0].toUpperCase() + status.slice(1);
   return (
     <Badge

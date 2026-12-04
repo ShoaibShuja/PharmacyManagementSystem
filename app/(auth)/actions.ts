@@ -1,5 +1,6 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { getRoleLandingPath } from "@/lib/auth/landing";
 import { createClient } from "@/lib/supabase/server";
@@ -8,37 +9,38 @@ export type LoginState = {
   error: string | null;
 };
 
-function getFriendlyAuthError(message: string) {
+function getFriendlyAuthError(t: (key: string) => string, message: string) {
   const normalized = message.toLowerCase();
 
   if (normalized.includes("invalid login credentials")) {
-    return "The email address or password is incorrect.";
+    return t("theEmailAddressOrPasswordIsIncorrect");
   }
 
   if (normalized.includes("email not confirmed")) {
-    return "Your email address has not been confirmed. Ask the pharmacy administrator for help.";
+    return t("yourEmailAddressHasNotBeenConfirmed");
   }
 
   if (normalized.includes("too many requests")) {
-    return "Too many sign-in attempts. Wait a few minutes and try again.";
+    return t("tooManySignInAttemptsWaitA");
   }
 
-  return "Sign-in could not be completed. Check your details and try again.";
+  return t("signInCouldNotBeCompletedCheck");
 }
 
 export async function loginAction(
   _previousState: LoginState,
   formData: FormData,
 ): Promise<LoginState> {
+  const t = await getTranslations();
   const email = formData.get("email");
   const password = formData.get("password");
 
   if (typeof email !== "string" || !email.trim()) {
-    return { error: "Enter your email address." };
+    return { error: t("enterYourEmailAddress") };
   }
 
   if (typeof password !== "string" || !password) {
-    return { error: "Enter your password." };
+    return { error: t("enterYourPassword") };
   }
 
   const supabase = await createClient();
@@ -48,7 +50,7 @@ export async function loginAction(
   });
 
   if (error) {
-    return { error: getFriendlyAuthError(error.message) };
+    return { error: getFriendlyAuthError(t, error.message) };
   }
 
   const { data: profile } = await supabase

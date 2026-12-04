@@ -1,5 +1,7 @@
 "use client";
 
+import { useDisplayFormatter } from "@/i18n/use-display-formatter";
+import { useTranslations } from "next-intl";
 import { CalendarClock, Package, Tag } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -26,29 +28,24 @@ type MedicineDetailsDialogProps = {
   currencyCode: string;
 };
 
-const dateFormatter = new Intl.DateTimeFormat("en", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
-
 export function MedicineDetailsDialog({
   medicine,
   open,
   onOpenChange,
   currencyCode,
 }: MedicineDetailsDialogProps) {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   if (!medicine) return null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
-          <div className="flex flex-wrap items-center gap-2 pr-8">
+          <div className="flex flex-wrap items-center gap-2 pe-8">
             <DialogTitle>{medicine.brand_name}</DialogTitle>
             <Badge variant={medicine.status === "active" ? "default" : "secondary"}>
-              {medicine.status}
+              {t(medicine.status)}
             </Badge>
           </div>
           <DialogDescription>
@@ -61,67 +58,63 @@ export function MedicineDetailsDialog({
         <div className="grid gap-3 sm:grid-cols-3">
           <DetailStat
             icon={Package}
-            label="Saleable stock"
+            label={t("saleableStock")}
             value={`${medicine.saleableStock} ${medicine.unit}`}
           />
           <DetailStat
             icon={Tag}
-            label="Default price"
-            value={`${currencyCode} ${medicine.default_selling_price.toFixed(2)}`}
+            label={t("defaultPrice")}
+            value={`${currencyCode} ${f.number(medicine.default_selling_price, "amount")}`}
           />
           <DetailStat
             icon={CalendarClock}
-            label="Nearest expiry"
+            label={t("nearestExpiry")}
             value={
               medicine.nearestExpiryDate
-                ? dateFormatter.format(
-                    new Date(`${medicine.nearestExpiryDate}T00:00:00Z`),
-                  )
-                : "No stocked batch"
+                ? f.dateTime(new Date(`${medicine.nearestExpiryDate}T00:00:00Z`), "dateOnly")
+                : t("noStockedBatch")
             }
           />
         </div>
 
         <div className="grid gap-3 rounded-lg border bg-muted/30 p-4 text-sm sm:grid-cols-2">
-          <Detail label="Category" value={medicine.category?.name ?? "Uncategorized"} />
-          <Detail label="Reorder threshold" value={`${medicine.reorder_threshold}`} />
-          <Detail label="SKU" value={medicine.sku ?? "Not set"} />
-          <Detail label="Barcode" value={medicine.barcode ?? "Not set"} />
+          <Detail label={t("category")} value={medicine.category?.name ?? t("uncategorized")} />
+          <Detail label={t("reorderThreshold")} value={`${medicine.reorder_threshold}`} />
+          <Detail label="SKU" value={medicine.sku ?? t("notSet")} />
+          <Detail label={t("barcode")} value={medicine.barcode ?? t("notSet")} />
         </div>
 
         <div>
-          <h3 className="mb-3 text-sm font-semibold">Inventory batches</h3>
+          <h3 className="mb-3 text-sm font-semibold">{t("inventoryBatches")}</h3>
           {medicine.batches.length === 0 ? (
             <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-              No inventory batches have been received for this medicine.
+              {t("noInventoryBatchesHaveBeenReceivedFor")}
             </div>
           ) : (
             <div className="overflow-hidden rounded-lg border">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Batch</TableHead>
-                    <TableHead>Expiry</TableHead>
-                    <TableHead className="text-right">Quantity</TableHead>
-                    <TableHead className="text-right">Selling price</TableHead>
+                    <TableHead>{t("batch")}</TableHead>
+                    <TableHead>{t("expiry")}</TableHead>
+                    <TableHead className="text-end">{t("quantity")}</TableHead>
+                    <TableHead className="text-end">{t("sellingPrice")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {medicine.batches.map((batch) => (
                     <TableRow key={batch.id}>
                       <TableCell className="font-medium">
-                        {batch.batch_number}
+                        <bdi>{batch.batch_number}</bdi>
                       </TableCell>
                       <TableCell>
-                        {dateFormatter.format(
-                          new Date(`${batch.expiry_date}T00:00:00Z`),
-                        )}
+                        {f.dateTime(new Date(`${batch.expiry_date}T00:00:00Z`), "dateOnly")}
                       </TableCell>
-                      <TableCell className="text-right">
-                        {batch.current_quantity}
+                      <TableCell className="text-end">
+                        {f.number(batch.current_quantity)}
                       </TableCell>
-                      <TableCell className="text-right">
-                        {currencyCode} {batch.selling_price.toFixed(2)}
+                      <TableCell className="text-end">
+                        {currencyCode} {f.number(batch.selling_price, "amount")}
                       </TableCell>
                     </TableRow>
                   ))}

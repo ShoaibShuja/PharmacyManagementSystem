@@ -1,3 +1,5 @@
+import { createPdfText, preparePdfText } from "@/lib/pdf-text";
+
 export type ExportColumn = {
   header: string;
   key: string;
@@ -15,6 +17,9 @@ export type ReportExport = {
   summary: Array<{ label: string; value: string }>;
   columns: ExportColumn[];
   rows: ExportRow[];
+  direction: "ltr" | "rtl";
+  emptyLabel: string;
+  pageLabel: (page: number, pages: number) => string;
 };
 
 function escapeCsv(value: string | number) {
@@ -63,52 +68,77 @@ export async function buildPdf(report: ReportExport) {
   const pageHeight = document.internal.pageSize.getHeight();
   const margin = 12;
   const contentWidth = pageWidth - margin * 2;
-  const rowHeight = 7;
-  const headerHeight = 8;
+  const rtl = report.direction === "rtl";
+  const start = rtl ? pageWidth - margin : margin;
+  const end = rtl ? margin : pageWidth - margin;
+  const startAlign = rtl ? "right" : "left";
+  const endAlign = rtl ? "left" : "right";
   const widths = getColumnWidths(report.columns, contentWidth);
+  const step = 4;
+  await preparePdfText([
+    report.pharmacyName, report.title, report.generatedLabel, report.emptyLabel,
+    report.pageLabel(1, 1),
+    ...report.summary.flatMap(({ label, value }) => [label, value]),
+    ...report.columns.map(({ header }) => header),
+    ...report.rows.flatMap(Object.values),
+  ]);
+  const text = createPdfText(document, report.direction);
   let y = 13;
+
+  function drawLines(lines: string[], x: number, baseline: number, align: "left" | "right", width: number) {
+    lines.forEach((line, index) => text.write(line, x, baseline + index * step, align, width));
+  }
 
   function addPageHeader() {
     document.setTextColor(20, 30, 40);
     document.setFont("helvetica", "bold");
     document.setFontSize(15);
-    document.text(report.pharmacyName, margin, y);
+    const pharmacy = text.wrap(report.pharmacyName, contentWidth);
+    pharmacy.forEach((line, index) => text.write(line, start, y + index * 6, startAlign, contentWidth));
+    y += pharmacy.length * 6;
     document.setFontSize(11);
-    document.text(report.title, margin, y + 6);
+    text.write(report.title, start, y, startAlign, contentWidth);
     document.setFont("helvetica", "normal");
     document.setTextColor(95, 105, 115);
     document.setFontSize(8);
-    document.text(report.generatedLabel, pageWidth - margin, y, {
-      align: "right",
-    });
-    y += 12;
+    text.write(report.generatedLabel, end, y, endAlign, contentWidth);
+    y += 7;
 
     if (report.summary.length > 0) {
       const summaryText = report.summary
         .map((item) => `${item.label}: ${item.value}`)
         .join("   |   ");
       document.setTextColor(50, 60, 70);
-      document.text(summaryText, margin, y, { maxWidth: contentWidth });
-      y += 7;
+      const lines = text.wrap(summaryText, contentWidth);
+      drawLines(lines, start, y, startAlign, contentWidth);
+      y += lines.length * step + 3;
     }
 
     drawTableHeader();
   }
 
   function drawTableHeader() {
-    document.setFillColor(235, 245, 241);
-    document.rect(margin, y, contentWidth, headerHeight, "F");
     document.setTextColor(30, 70, 55);
     document.setFont("helvetica", "bold");
     document.setFontSize(8);
-    let x = margin;
-    report.columns.forEach((column, index) => {
-      const align = column.align ?? "left";
-      const textX = align === "right" ? x + widths[index] - 2 : x + 2;
-      document.text(column.header, textX, y + 5, { align });
-      x += widths[index];
-    });
+    const lines = report.columns.map((column, index) => text.wrap(column.header, widths[index] - 4));
+    const headerHeight = 4 + Math.max(1, ...lines.map((cell) => cell.length)) * step;
+    document.setFillColor(235, 245, 241);
+    document.rect(margin, y, contentWidth, headerHeight, "F");
+    drawCells(lines);
     y += headerHeight;
+  }
+
+  function drawCells(lines: string[][]) {
+    let x = start;
+    report.columns.forEach((column, index) => {
+      const width = widths[index];
+      const left = rtl ? x - width : x;
+      const align = column.align === "right" ? endAlign : startAlign;
+      const textX = align === "right" ? left + width - 2 : left + 2;
+      drawLines(lines[index], textX, y + 4.7, align, width - 4);
+      x += rtl ? -width : width;
+    });
   }
 
   addPageHeader();
@@ -116,9 +146,15 @@ export async function buildPdf(report: ReportExport) {
   if (report.rows.length === 0) {
     document.setFont("helvetica", "normal");
     document.setTextColor(100, 110, 120);
-    document.text("No records for the selected filters.", margin + 2, y + 7);
+    text.write(report.emptyLabel, start, y + 7, startAlign, contentWidth);
   } else {
     for (let rowIndex = 0; rowIndex < report.rows.length; rowIndex += 1) {
+      document.setFont("helvetica", "normal");
+      document.setFontSize(7.5);
+      const lines = report.columns.map((column, index) =>
+        text.wrap(String(report.rows[rowIndex][column.key] ?? ""), widths[index] - 4),
+      );
+      const rowHeight = 3 + Math.max(1, ...lines.map((cell) => cell.length)) * step;
       if (y + rowHeight > pageHeight - 12) {
         document.addPage();
         y = 13;
@@ -133,17 +169,7 @@ export async function buildPdf(report: ReportExport) {
       document.setFont("helvetica", "normal");
       document.setTextColor(35, 42, 50);
       document.setFontSize(7.5);
-      let x = margin;
-      report.columns.forEach((column, columnIndex) => {
-        const align = column.align ?? "left";
-        const textX =
-          align === "right" ? x + widths[columnIndex] - 2 : x + 2;
-        const value = String(report.rows[rowIndex][column.key] ?? "");
-        const clipped =
-          value.length > 42 ? `${value.slice(0, 39)}...` : value;
-        document.text(clipped, textX, y + 4.7, { align });
-        x += widths[columnIndex];
-      });
+      drawCells(lines);
       y += rowHeight;
     }
   }
@@ -151,11 +177,10 @@ export async function buildPdf(report: ReportExport) {
   const pageCount = document.getNumberOfPages();
   for (let page = 1; page <= pageCount; page += 1) {
     document.setPage(page);
+    document.setFont("helvetica", "normal");
     document.setTextColor(120, 125, 130);
     document.setFontSize(7);
-    document.text(`Page ${page} of ${pageCount}`, pageWidth - margin, pageHeight - 6, {
-      align: "right",
-    });
+    text.write(report.pageLabel(page, pageCount), end, pageHeight - 6, endAlign, contentWidth);
   }
 
   return document;

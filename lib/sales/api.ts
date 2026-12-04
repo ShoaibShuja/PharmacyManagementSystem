@@ -168,11 +168,8 @@ export async function getSalesHistory(): Promise<SalesHistoryData> {
     items.push({
       id: item.id,
       medicine_id: item.medicine_id,
-      medicine_name:
-        medicineMap.get(item.medicine_id)?.brand_name ?? "Unknown medicine",
-      batch_number: item.inventory_batch_id
-        ? batchMap.get(item.inventory_batch_id)?.batch_number ?? "Unknown"
-        : "Not recorded",
+      medicine_name: medicineMap.get(item.medicine_id)?.brand_name ?? null,
+      batch_number: batchMap.get(item.inventory_batch_id ?? "")?.batch_number ?? null,
       quantity: item.quantity,
       unit_price: item.unit_price,
       line_total: item.line_total,
@@ -183,7 +180,7 @@ export async function getSalesHistory(): Promise<SalesHistoryData> {
   const sellers = await getSaleSellers(saleIds);
   const history: SaleHistoryDetail[] = sales.map((sale) => ({
     ...sale,
-    sellerName: sellers.get(sale.id) ?? "Unknown",
+    sellerName: sellers.get(sale.id) ?? null,
     items: itemsBySale.get(sale.id) ?? [],
   }));
 

@@ -1,5 +1,8 @@
 "use client";
 
+import { useDisplayFormatter } from "@/i18n/use-display-formatter";
+import { useTranslations } from "next-intl";
+import { purchaseStatusKey } from "@/i18n/labels";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -20,13 +23,6 @@ import type {
 } from "@/lib/reports/types";
 import { cn } from "@/lib/utils";
 
-const dateFormatter = new Intl.DateTimeFormat("en", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
-
 export function SalesReportTable({
   sales,
   currencyCode,
@@ -34,11 +30,13 @@ export function SalesReportTable({
   sales: ReportSale[];
   currencyCode: string;
 }) {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   if (sales.length === 0) {
     return (
       <EmptyState
-        title="No sales in this date range"
-        description="Change the start or end date to include completed sales."
+        title={t("noSalesInThisDateRange")}
+        description={t("changeTheStartOrEndDateTo")}
       />
     );
   }
@@ -48,13 +46,13 @@ export function SalesReportTable({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Sale</TableHead>
-            <TableHead>Date</TableHead>
-            <TableHead>Sold by</TableHead>
-            <TableHead>Payment</TableHead>
-            <TableHead className="text-right">Subtotal</TableHead>
-            <TableHead className="text-right">Discount</TableHead>
-            <TableHead className="text-right">Total</TableHead>
+            <TableHead>{t("sale")}</TableHead>
+            <TableHead>{t("date")}</TableHead>
+            <TableHead>{t("soldBy")}</TableHead>
+            <TableHead>{t("payment")}</TableHead>
+            <TableHead className="text-end">{t("subtotal")}</TableHead>
+            <TableHead className="text-end">{t("discount")}</TableHead>
+            <TableHead className="text-end">{t("total")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -63,11 +61,11 @@ export function SalesReportTable({
               <TableCell className="font-medium">{sale.sale_number}</TableCell>
               <TableCell>
                 {sale.completed_at
-                  ? dateFormatter.format(new Date(sale.completed_at))
-                  : "Not recorded"}
+                  ? f.dateTime(new Date(sale.completed_at), "dateOnly")
+                  : t("notRecorded")}
               </TableCell>
-              <TableCell>{sale.sellerName}</TableCell>
-              <TableCell className="capitalize">{sale.payment_method}</TableCell>
+              <TableCell><bdi>{sale.sellerName ?? t("unknown")}</bdi></TableCell>
+              <TableCell className="capitalize">{t(sale.payment_method)}</TableCell>
               <MoneyCell value={sale.subtotal} currencyCode={currencyCode} />
               <MoneyCell value={sale.discount_amount} currencyCode={currencyCode} />
               <MoneyCell value={sale.total_amount} currencyCode={currencyCode} strong />
@@ -86,29 +84,31 @@ export function TopSellingTable({
   items: TopSellingMedicine[];
   currencyCode: string;
 }) {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   if (items.length === 0) return null;
   return (
     <div className="rounded-xl border bg-card">
       <div className="border-b px-4 py-3">
-        <h3 className="font-semibold">Top-selling medicines</h3>
+        <h3 className="font-semibold">{t("topSellingMedicines")}</h3>
         <p className="text-xs text-muted-foreground">
-          Ranked by units sold in the selected date range.
+          {t("rankedByUnitsSoldInTheSelected")}
         </p>
       </div>
       <ReportTable>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Medicine</TableHead>
-              <TableHead className="text-right">Units sold</TableHead>
-              <TableHead className="text-right">Sales value</TableHead>
+              <TableHead>{t("medicine")}</TableHead>
+              <TableHead className="text-end">{t("unitsSold")}</TableHead>
+              <TableHead className="text-end">{t("salesValue")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {items.map((item) => (
               <TableRow key={item.medicineId}>
-                <TableCell className="font-medium">{item.medicineName}</TableCell>
-                <TableCell className="text-right">{item.quantity}</TableCell>
+                <TableCell className="font-medium"><bdi>{item.medicineName ?? t("unknownMedicine")}</bdi></TableCell>
+                <TableCell className="text-end">{f.number(item.quantity)}</TableCell>
                 <MoneyCell value={item.salesValue} currencyCode={currencyCode} strong />
               </TableRow>
             ))}
@@ -126,11 +126,13 @@ export function InventoryReportTable({
   rows: InventoryReportRow[];
   currencyCode: string;
 }) {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   if (rows.length === 0) {
     return (
       <EmptyState
-        title="No inventory items found"
-        description="Change the stock filter or add medicines to the catalog."
+        title={t("noInventoryItemsFound")}
+        description={t("changeTheStockFilterOrAddMedicines")}
       />
     );
   }
@@ -139,12 +141,12 @@ export function InventoryReportTable({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Medicine</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead className="text-right">Total stock</TableHead>
-            <TableHead className="text-right">Saleable stock</TableHead>
-            <TableHead className="text-right">Reorder at</TableHead>
-            <TableHead className="text-right">Stock value</TableHead>
+            <TableHead>{t("medicine")}</TableHead>
+            <TableHead>{t("status")}</TableHead>
+            <TableHead className="text-end">{t("totalStock")}</TableHead>
+            <TableHead className="text-end">{t("saleableStock")}</TableHead>
+            <TableHead className="text-end">{t("reorderAt")}</TableHead>
+            <TableHead className="text-end">{t("stockValue")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -159,19 +161,19 @@ export function InventoryReportTable({
               <TableCell>
                 {row.isLowStock ? (
                   <Badge className="border-amber-200 bg-amber-50 text-amber-800">
-                    Low stock
+                    {t("lowStock")}
                   </Badge>
                 ) : (
-                  <Badge variant="secondary">In stock</Badge>
+                  <Badge variant="secondary">{t("inStock")}</Badge>
                 )}
               </TableCell>
-              <TableCell className="text-right">
-                {row.totalStock} {row.unit}
+              <TableCell className="text-end">
+                {f.number(row.totalStock)} {row.unit}
               </TableCell>
-              <TableCell className="text-right font-medium">
-                {row.saleableStock} {row.unit}
+              <TableCell className="text-end font-medium">
+                {f.number(row.saleableStock)} {row.unit}
               </TableCell>
-              <TableCell className="text-right">{row.reorder_threshold}</TableCell>
+              <TableCell className="text-end">{f.number(row.reorder_threshold)}</TableCell>
               <MoneyCell value={row.stockValue} currencyCode={currencyCode} strong />
             </TableRow>
           ))}
@@ -188,11 +190,13 @@ export function ExpiryReportTable({
   rows: ExpiryReportRow[];
   currencyCode: string;
 }) {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   if (rows.length === 0) {
     return (
       <EmptyState
-        title="No batches in this expiry window"
-        description="There is no stocked inventory matching the selected expiry filter."
+        title={t("noBatchesInThisExpiryWindow")}
+        description={t("thereIsNoStockedInventoryMatchingThe")}
       />
     );
   }
@@ -201,25 +205,25 @@ export function ExpiryReportTable({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Medicine</TableHead>
-            <TableHead>Batch</TableHead>
-            <TableHead>Expiry date</TableHead>
-            <TableHead>Window</TableHead>
-            <TableHead className="text-right">Quantity</TableHead>
-            <TableHead className="text-right">Cost value</TableHead>
+            <TableHead>{t("medicine")}</TableHead>
+            <TableHead>{t("batch")}</TableHead>
+            <TableHead>{t("expiryDate")}</TableHead>
+            <TableHead>{t("window")}</TableHead>
+            <TableHead className="text-end">{t("quantity")}</TableHead>
+            <TableHead className="text-end">{t("costValue")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {rows.map((row) => (
             <TableRow key={row.id}>
-              <TableCell className="font-medium">{row.medicineName}</TableCell>
-              <TableCell>{row.batch_number}</TableCell>
+              <TableCell className="font-medium"><bdi>{row.medicineName ?? t("unknownMedicine")}</bdi></TableCell>
+              <TableCell><bdi>{row.batch_number}</bdi></TableCell>
               <TableCell>
-                {dateFormatter.format(new Date(`${row.expiry_date}T00:00:00Z`))}
+                {f.dateTime(new Date(`${row.expiry_date}T00:00:00Z`), "dateOnly")}
               </TableCell>
               <TableCell><ExpiryBadge window={row.window} /></TableCell>
-              <TableCell className="text-right">
-                {row.current_quantity} {row.unit}
+              <TableCell className="text-end">
+                {f.number(row.current_quantity)} {row.unit ?? t("units2")}
               </TableCell>
               <MoneyCell value={row.stockValue} currencyCode={currencyCode} strong />
             </TableRow>
@@ -239,14 +243,16 @@ export function PurchaseReportTable({
   suppliers: ReportSupplier[];
   currencyCode: string;
 }) {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   const supplierMap = new Map(
     suppliers.map((supplier) => [supplier.id, supplier.name]),
   );
   if (purchases.length === 0) {
     return (
       <EmptyState
-        title="No purchase orders found"
-        description="Change the status or supplier filter to see other purchases."
+        title={t("noPurchaseOrdersFound")}
+        description={t("changeTheStatusOrSupplierFilterTo")}
       />
     );
   }
@@ -255,12 +261,12 @@ export function PurchaseReportTable({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Order</TableHead>
-            <TableHead>Supplier</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Created</TableHead>
-            <TableHead>Delivered</TableHead>
-            <TableHead className="text-right">Total</TableHead>
+            <TableHead>{t("order")}</TableHead>
+            <TableHead>{t("supplier")}</TableHead>
+            <TableHead>{t("status")}</TableHead>
+            <TableHead>{t("created")}</TableHead>
+            <TableHead>{t("delivered")}</TableHead>
+            <TableHead className="text-end">{t("total")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -268,18 +274,18 @@ export function PurchaseReportTable({
             <TableRow key={purchase.id}>
               <TableCell className="font-medium">{purchase.order_number}</TableCell>
               <TableCell>
-                {supplierMap.get(purchase.supplier_id) ?? "Unknown supplier"}
+                {supplierMap.get(purchase.supplier_id) ?? t("unknownSupplier")}
               </TableCell>
               <TableCell>
                 <PurchaseStatus status={purchase.status} />
               </TableCell>
               <TableCell>
-                {dateFormatter.format(new Date(purchase.created_at))}
+                {f.dateTime(new Date(purchase.created_at), "dateOnly")}
               </TableCell>
               <TableCell>
                 {purchase.received_at
-                  ? dateFormatter.format(new Date(purchase.received_at))
-                  : "Not delivered"}
+                  ? f.dateTime(new Date(purchase.received_at), "dateOnly")
+                  : t("notDelivered")}
               </TableCell>
               <MoneyCell value={purchase.total_amount} currencyCode={currencyCode} strong />
             </TableRow>
@@ -303,19 +309,21 @@ function MoneyCell({
   currencyCode: string;
   strong?: boolean;
 }) {
+  const f = useDisplayFormatter();
   return (
-    <TableCell className={cn("text-right", strong && "font-semibold")}>
-      {currencyCode} {value.toFixed(2)}
+    <TableCell className={cn("text-end", strong && "font-semibold")}>
+      {currencyCode} {f.number(value, "amount")}
     </TableCell>
   );
 }
 
 function ExpiryBadge({ window }: { window: ExpiryReportRow["window"] }) {
+  const t = useTranslations();
   const labels = {
-    expired: "Expired",
-    "30": "Within 30 days",
-    "60": "31–60 days",
-    "90": "61–90 days",
+    expired: t("expired"),
+    "30": t("within30Days"),
+    "60": t("3160Days"),
+    "90": t("6190Days"),
   };
   return (
     <Badge
@@ -331,11 +339,7 @@ function ExpiryBadge({ window }: { window: ExpiryReportRow["window"] }) {
 }
 
 function PurchaseStatus({ status }: { status: ReportPurchase["status"] }) {
-  const label =
-    status === "received"
-      ? "Delivered"
-      : status === "partially_received"
-        ? "Partially delivered"
-        : status[0].toUpperCase() + status.slice(1);
+  const t = useTranslations();
+  const label = t(purchaseStatusKey[status]);
   return <Badge variant={status === "cancelled" ? "outline" : "secondary"}>{label}</Badge>;
 }

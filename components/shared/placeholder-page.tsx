@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 
@@ -7,12 +8,13 @@ type PlaceholderPageProps = {
 };
 
 export function PlaceholderPage({ title, description }: PlaceholderPageProps) {
+  const t = useTranslations();
   return (
     <div className="space-y-6">
       <PageHeader title={title} description={description} />
       <EmptyState
-        title={`${title} is ready for the next phase`}
-        description="The page structure is in place. Its business workflow and database integration will be added in a later phase."
+        title={t("readyForNextPhase", { title })}
+        description={t("thePageStructureIsInPlaceIts")}
       />
     </div>
   );

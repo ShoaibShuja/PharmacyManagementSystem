@@ -1,5 +1,7 @@
 "use client";
 
+import { useDisplayFormatter } from "@/i18n/use-display-formatter";
+import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,11 +28,12 @@ export function ListSearchInput({
   label: string;
   className?: string;
 }) {
+  const t = useTranslations();
   return (
     <div className={cn("relative", className)}>
-      <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+      <Search className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
       <Input
-        className="pl-9 pr-9"
+        className="ps-9 pe-9"
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
@@ -39,9 +42,9 @@ export function ListSearchInput({
       {value ? (
         <button
           type="button"
-          className="absolute right-2 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="absolute end-2 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
           onClick={() => onChange("")}
-          aria-label={`Clear ${label.toLowerCase()}`}
+          aria-label={t("clear2", { v0: label.toLowerCase() })}
         >
           <X className="size-3.5" />
         </button>
@@ -56,7 +59,6 @@ export function ListPagination({
   totalItems,
   onPageChange,
   onPageSizeChange,
-  itemLabel,
   pageSizeOptions = [10, 25, 50],
 }: {
   page: number;
@@ -64,9 +66,10 @@ export function ListPagination({
   totalItems: number;
   onPageChange: (page: number) => void;
   onPageSizeChange: (pageSize: number) => void;
-  itemLabel: string;
   pageSizeOptions?: number[];
 }) {
+  const t = useTranslations();
+  const f = useDisplayFormatter();
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
   const safePage = Math.min(page, totalPages);
   const start = totalItems === 0 ? 0 : (safePage - 1) * pageSize + 1;
@@ -75,29 +78,29 @@ export function ListPagination({
   return (
     <div className="flex flex-col gap-3 border-t px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
       <p className="text-muted-foreground">
-        Showing {start}–{end} of {totalItems} {itemLabel}
+        {t("showingRows", { start, end, total: totalItems })}
       </p>
       <div className="flex items-center justify-between gap-3 sm:justify-end">
         <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground">Rows</span>
+          <span className="text-xs text-muted-foreground">{t("rows")}</span>
           <Select
             value={String(pageSize)}
             onValueChange={(value) => onPageSizeChange(Number(value))}
           >
-            <SelectTrigger className="h-8 w-20" aria-label="Rows per page">
+            <SelectTrigger className="h-8 w-20" aria-label={t("rowsPerPage")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {pageSizeOptions.map((option) => (
                 <SelectItem key={option} value={String(option)}>
-                  {option}
+                  {f.number(option)}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
         <span className="text-xs text-muted-foreground">
-          Page {safePage} of {totalPages}
+          {t("pageOf", { page: safePage, pages: totalPages })}
         </span>
         <div className="flex gap-1">
           <Button
@@ -106,9 +109,9 @@ export function ListPagination({
             className="size-8"
             disabled={safePage <= 1}
             onClick={() => onPageChange(safePage - 1)}
-            aria-label="Previous page"
+            aria-label={t("previousPage")}
           >
-            <ChevronLeft className="size-4" />
+            <ChevronLeft className="size-4 rtl:rotate-180" />
           </Button>
           <Button
             variant="outline"
@@ -116,9 +119,9 @@ export function ListPagination({
             className="size-8"
             disabled={safePage >= totalPages}
             onClick={() => onPageChange(safePage + 1)}
-            aria-label="Next page"
+            aria-label={t("nextPage")}
           >
-            <ChevronRight className="size-4" />
+            <ChevronRight className="size-4 rtl:rotate-180" />
           </Button>
         </div>
       </div>
@@ -137,8 +140,9 @@ export function paginateItems<T>(items: T[], page: number, pageSize: number) {
 }
 
 export function ListLoadingState({ rows = 6 }: { rows?: number }) {
+  const t = useTranslations();
   return (
-    <div className="space-y-6" aria-label="Loading list">
+    <div className="space-y-6" aria-label={t("loadingList")}>
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-2">
           <Skeleton className="h-8 w-48" />

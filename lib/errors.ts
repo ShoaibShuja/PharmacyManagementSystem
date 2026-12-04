@@ -3,9 +3,29 @@ type ErrorWithCode = {
   message?: unknown;
 };
 
+type Translate = (key: string) => string;
+
+const knownMessages = new Map([
+  ["Insufficient saleable stock for one or more medicines.", "insufficientStock"],
+  ["A selected medicine is inactive or unavailable.", "medicineUnavailable"],
+  ["Select an active supplier.", "selectActiveSupplier"],
+  ["Purchase order not found.", "orderNotFound"],
+  ["This purchase order status change is not allowed.", "invalidOrderTransition"],
+  ["Only an ordered purchase order can be delivered.", "onlyOrderedCanReceive"],
+  ["A batch number already exists for one of these medicines.", "duplicateBatch"],
+  ["Discount cannot be greater than the subtotal.", "discountCannotBeGreaterThanTheSubtotal"],
+  ["User profile not found.", "userProfileNotFound"],
+  ["You cannot change your own role.", "youCannotChangeYourOwnRole"],
+]);
+
+export function getValidationMessage(t: Translate, message: string | undefined) {
+  return t(message?.startsWith("message:") ? message.slice(8) : "enterValidValue");
+}
+
 export function getUserErrorMessage(
+  t: Translate,
   error: unknown,
-  fallback = "The action could not be completed.",
+  fallback = t("theActionCouldNotBeCompleted"),
 ) {
   const details =
     typeof error === "object" && error !== null
@@ -21,7 +41,7 @@ export function getUserErrorMessage(
   const normalized = message.toLowerCase();
 
   if (code === "23505" || normalized.includes("duplicate key")) {
-    return "A record with the same unique value already exists.";
+    return t("aRecordWithTheSameUniqueValue");
   }
 
   if (
@@ -29,7 +49,7 @@ export function getUserErrorMessage(
     normalized.includes("row-level security") ||
     normalized.includes("permission denied")
   ) {
-    return "Your role does not allow this action. Refresh the page or contact an Admin.";
+    return t("yourRoleDoesNotAllowThisAction");
   }
 
   if (
@@ -39,8 +59,10 @@ export function getUserErrorMessage(
     normalized.includes("fetch failed") ||
     normalized.includes("timeout")
   ) {
-    return "The server could not be reached. Check the connection and try again.";
+    return t("theServerCouldNotBeReachedCheck");
   }
 
-  return message || fallback;
+  const key = knownMessages.get(message);
+  if (key) return t(key);
+  return message.startsWith("message:") ? getValidationMessage(t, message) : fallback;
 }

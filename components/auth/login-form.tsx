@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { CircleAlert, Eye, EyeOff, LoaderCircle } from "lucide-react";
@@ -12,6 +13,7 @@ import { Button } from "@/components/ui/button";
 const initialState: LoginState = { error: null };
 
 export function LoginForm() {
+  const t = useTranslations();
   const [showPassword, setShowPassword] = useState(false);
   const [state, formAction, isPending] = useActionState(
     loginAction,
@@ -30,9 +32,10 @@ export function LoginForm() {
         </div>
       ) : null}
       <label className="block space-y-2 text-sm font-medium">
-        Email address
+        {t("emailAddress")}
         <input
           type="email"
+          dir="ltr"
           name="email"
           autoComplete="email"
           placeholder="you@example.com"
@@ -42,38 +45,39 @@ export function LoginForm() {
         />
       </label>
       <div className="space-y-2 text-sm font-medium">
-        <label htmlFor="login-password">Password</label>
+        <label htmlFor="login-password">{t("password")}</label>
         <div className="relative">
           <input
             id="login-password"
             type={showPassword ? "text" : "password"}
+            dir="ltr"
             name="password"
             autoComplete="current-password"
             required
             disabled={isPending}
-            className="h-10 w-full rounded-md border bg-background pl-3 pr-12 font-normal outline-none focus:ring-2 focus:ring-ring disabled:opacity-60"
+            className="h-10 w-full rounded-md border bg-background ps-3 pe-12 font-normal outline-none focus:ring-2 focus:ring-ring disabled:opacity-60"
           />
           <button
             type="button"
-            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-label={showPassword ? t("hidePassword") : t("showPassword")}
             aria-pressed={showPassword}
             onClick={() => setShowPassword((visible) => !visible)}
             disabled={isPending}
-            className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+            className="absolute inset-y-0 end-0 flex w-10 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
           >
             {showPassword ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
           </button>
         </div>
       </div>
-      <div className="text-right text-sm"><Link href="/forgot-password" className="text-primary underline-offset-4 hover:underline">Forgot password?</Link></div>
+      <div className="text-end text-sm"><Link href="/forgot-password" className="text-primary underline-offset-4 hover:underline">{t("forgotPassword2")}</Link></div>
       <Button type="submit" className="w-full" disabled={isPending}>
         {isPending ? (
           <>
             <LoaderCircle className="size-4 animate-spin" />
-            Signing in...
+            {t("signingIn")}
           </>
         ) : (
-          "Sign in"
+          t("signIn2")
         )}
       </Button>
     </form>

@@ -1,10 +1,12 @@
 import type { MetadataRoute } from "next";
+import { getTranslations } from "next-intl/server";
 
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const t = await getTranslations();
   return {
     name: "Darman",
     short_name: "Darman",
-    description: "Simple pharmacy inventory, sales, purchasing, and reporting.",
+    description: t("simplePharmacyInventorySalesPurchasingAndReporting"),
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",

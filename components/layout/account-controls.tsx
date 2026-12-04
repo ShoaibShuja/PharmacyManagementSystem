@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { CircleUserRound, LogOut, Settings } from "lucide-react";
 import { logoutAction } from "@/app/(auth)/actions";
@@ -13,15 +14,12 @@ type AccountControlsProps = {
   className?: string;
 };
 
-function formatRole(role: UserProfile["role"]) {
-  return role.charAt(0).toUpperCase() + role.slice(1);
-}
-
 export function AccountControls({
   profile,
   email,
   className,
 }: AccountControlsProps) {
+  const t = useTranslations();
   const displayName = profile.full_name.trim() || email;
   const canAccessSettings = profile.role !== "cashier";
 
@@ -33,9 +31,9 @@ export function AccountControls({
             <CircleUserRound className="size-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">{displayName}</p>
+            <p className="truncate text-sm font-semibold"><bdi>{displayName}</bdi></p>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              {formatRole(profile.role)} account
+              {t("accountRole", { role: t(profile.role) })}
             </p>
           </div>
         </div>
@@ -45,7 +43,7 @@ export function AccountControls({
             <Button asChild variant="outline" size="sm" className="bg-card">
               <Link href="/settings">
                 <Settings className="size-4" />
-                Settings
+                {t("settings")}
               </Link>
             </Button>
           ) : null}
@@ -57,7 +55,7 @@ export function AccountControls({
               className="w-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
             >
               <LogOut className="size-4" />
-              Sign out
+              {t("signOut")}
             </Button>
           </form>
         </div>

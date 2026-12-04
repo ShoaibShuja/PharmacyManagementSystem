@@ -1,5 +1,8 @@
 "use client";
 
+import { useDisplayFormatter } from "@/i18n/use-display-formatter";
+import { getValidationMessage } from "@/lib/errors";
+import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircle, Plus, Trash2 } from "lucide-react";
 import { useEffect } from "react";
@@ -68,6 +71,8 @@ export function PurchaseOrderFormDialog({
   isPending: boolean;
   onSubmit: (values: PurchaseOrderFormValues) => void;
 }) {
+  const f = useDisplayFormatter();
+  const t = useTranslations();
   const form = useForm<PurchaseOrderFormValues>({
     resolver: zodResolver(purchaseOrderSchema),
     defaultValues,
@@ -108,9 +113,9 @@ export function PurchaseOrderFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-4xl">
         <DialogHeader>
-          <DialogTitle>Create purchase order</DialogTitle>
+          <DialogTitle>{t("createPurchaseOrder")}</DialogTitle>
           <DialogDescription>
-            Add the medicines and expected prices for this restocking order.
+            {t("addTheMedicinesAndExpectedPricesFor")}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -120,7 +125,7 @@ export function PurchaseOrderFormDialog({
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
-              label="Supplier"
+              label={t("supplier")}
               error={form.formState.errors.supplier_id?.message}
             >
               <Controller
@@ -128,8 +133,8 @@ export function PurchaseOrderFormDialog({
                 name="supplier_id"
                 render={({ field }) => (
                   <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger aria-label="Supplier">
-                      <SelectValue placeholder="Select supplier" />
+                    <SelectTrigger aria-label={t("supplier")}>
+                      <SelectValue placeholder={t("selectSupplier")} />
                     </SelectTrigger>
                     <SelectContent>
                       {suppliers
@@ -144,9 +149,9 @@ export function PurchaseOrderFormDialog({
                 )}
               />
             </Field>
-            <Field label="Expected date">
+            <Field label={t("expectedDate")}>
               <Input
-                aria-label="Expected date"
+                aria-label={t("expectedDate")}
                 type="date"
                 {...form.register("expected_date")}
               />
@@ -156,9 +161,9 @@ export function PurchaseOrderFormDialog({
           <div className="rounded-xl border">
             <div className="flex items-center justify-between border-b px-4 py-3">
               <div>
-                <h3 className="font-semibold">Medicines</h3>
+                <h3 className="font-semibold">{t("medicines")}</h3>
                 <p className="text-xs text-muted-foreground">
-                  Cost and selling prices are saved on the received batch.
+                  {t("costAndSellingPricesAreSavedOn")}
                 </p>
               </div>
               <Button
@@ -168,7 +173,7 @@ export function PurchaseOrderFormDialog({
                 onClick={() => items.append({ ...emptyItem })}
               >
                 <Plus className="size-4" />
-                Add item
+                {t("addItem")}
               </Button>
             </div>
             <div className="space-y-4 p-4">
@@ -178,7 +183,7 @@ export function PurchaseOrderFormDialog({
                   className="grid gap-3 rounded-lg bg-muted/35 p-3 lg:grid-cols-[minmax(13rem,1fr)_8rem_10rem_10rem_auto]"
                 >
                   <Field
-                    label="Medicine"
+                    label={t("medicine")}
                     error={
                       form.formState.errors.items?.[index]?.medicine_id?.message
                     }
@@ -187,8 +192,8 @@ export function PurchaseOrderFormDialog({
                       value={watchedItems[index]?.medicine_id}
                       onValueChange={(value) => selectMedicine(index, value)}
                     >
-                      <SelectTrigger aria-label={`Medicine ${index + 1}`}>
-                        <SelectValue placeholder="Select medicine" />
+                      <SelectTrigger aria-label={t("medicine2", { v0: index + 1 })}>
+                        <SelectValue placeholder={t("selectMedicine")} />
                       </SelectTrigger>
                       <SelectContent>
                         {medicines
@@ -203,14 +208,14 @@ export function PurchaseOrderFormDialog({
                     </Select>
                   </Field>
                   <Field
-                    label="Quantity"
+                    label={t("quantity")}
                     error={
                       form.formState.errors.items?.[index]?.ordered_quantity
                         ?.message
                     }
                   >
                     <Input
-                      aria-label={`Quantity for item ${index + 1}`}
+                      aria-label={t("quantityForItem", { v0: index + 1 })}
                       type="number"
                       min="1"
                       step="1"
@@ -220,13 +225,13 @@ export function PurchaseOrderFormDialog({
                     />
                   </Field>
                   <Field
-                    label={`Cost (${currencyCode})`}
+                    label={t("cost", { v0: currencyCode })}
                     error={
                       form.formState.errors.items?.[index]?.unit_cost?.message
                     }
                   >
                     <Input
-                      aria-label={`Cost for item ${index + 1}`}
+                      aria-label={t("costForItem", { v0: index + 1 })}
                       type="number"
                       min="0"
                       step="0.01"
@@ -236,14 +241,14 @@ export function PurchaseOrderFormDialog({
                     />
                   </Field>
                   <Field
-                    label={`Selling (${currencyCode})`}
+                    label={t("selling", { v0: currencyCode })}
                     error={
                       form.formState.errors.items?.[index]
                         ?.intended_selling_price?.message
                     }
                   >
                     <Input
-                      aria-label={`Selling price for item ${index + 1}`}
+                      aria-label={t("sellingPriceForItem", { v0: index + 1 })}
                       type="number"
                       min="0"
                       step="0.01"
@@ -258,8 +263,8 @@ export function PurchaseOrderFormDialog({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      aria-label={`Remove purchase item ${index + 1}`}
-                      title="Remove item"
+                      aria-label={t("removePurchaseItem", { v0: index + 1 })}
+                      title={t("removeItem")}
                       disabled={items.fields.length === 1}
                       onClick={() => items.remove(index)}
                     >
@@ -270,30 +275,30 @@ export function PurchaseOrderFormDialog({
               ))}
               {form.formState.errors.items?.root?.message ? (
                 <p className="text-xs text-destructive">
-                  {form.formState.errors.items.root.message}
+                  {getValidationMessage(t, form.formState.errors.items.root.message)}
                 </p>
               ) : null}
               {typeof form.formState.errors.items?.message === "string" ? (
                 <p className="text-xs text-destructive">
-                  {form.formState.errors.items.message}
+                  {getValidationMessage(t, form.formState.errors.items.message)}
                 </p>
               ) : null}
             </div>
           </div>
 
-          <Field label="Notes" error={form.formState.errors.notes?.message}>
+          <Field label={t("notes")} error={form.formState.errors.notes?.message}>
             <Textarea
-              aria-label="Notes"
+              aria-label={t("notes")}
               rows={3}
-              placeholder="Optional delivery or ordering notes"
+              placeholder={t("optionalDeliveryOrOrderingNotes")}
               {...form.register("notes")}
             />
           </Field>
 
           <div className="flex items-center justify-between rounded-lg bg-primary/5 px-4 py-3">
-            <span className="text-sm text-muted-foreground">Order subtotal</span>
+            <span className="text-sm text-muted-foreground">{t("orderSubtotal")}</span>
             <span className="text-lg font-semibold">
-              {currencyCode} {subtotal.toFixed(2)}
+              {currencyCode} {f.number(subtotal, "amount")}
             </span>
           </div>
 
@@ -303,7 +308,7 @@ export function PurchaseOrderFormDialog({
               variant="outline"
               onClick={() => onOpenChange(false)}
             >
-              Cancel
+              {t("cancel")}
             </Button>
             <Button
               type="submit"
@@ -314,7 +319,7 @@ export function PurchaseOrderFormDialog({
               }
             >
               {isPending ? <LoaderCircle className="size-4 animate-spin" /> : null}
-              Create draft
+              {t("createDraft")}
             </Button>
           </DialogFooter>
         </form>
@@ -332,11 +337,12 @@ function Field({
   error?: string;
   children: React.ReactNode;
 }) {
+  const t = useTranslations();
   return (
     <div className="grid gap-2">
       <Label>{label}</Label>
       {children}
-      {error ? <p className="text-xs text-destructive">{error}</p> : null}
+      {error ? <p className="text-xs text-destructive">{getValidationMessage(t, error)}</p> : null}
     </div>
   );
 }

@@ -9,7 +9,7 @@ export type ReportSale = Pick<
   | "total_amount"
   | "payment_method"
   | "completed_at"
-> & { sellerName: string };
+> & { sellerName: string | null };
 
 export type ReportSaleItem = Pick<
   Tables<"sale_items">,
@@ -74,8 +74,8 @@ export type InventoryReportRow = ReportMedicine & {
 export type ExpiryWindow = "expired" | "30" | "60" | "90";
 
 export type ExpiryReportRow = ReportBatch & {
-  medicineName: string;
-  unit: string;
+  medicineName: string | null;
+  unit: string | null;
   daysUntilExpiry: number;
   window: ExpiryWindow;
   stockValue: number;
@@ -83,7 +83,7 @@ export type ExpiryReportRow = ReportBatch & {
 
 export type TopSellingMedicine = {
   medicineId: string;
-  medicineName: string;
+  medicineName: string | null;
   quantity: number;
   salesValue: number;
 };

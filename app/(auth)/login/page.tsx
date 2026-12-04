@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/auth/login-form";
@@ -6,11 +7,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { getRoleLandingPath } from "@/lib/auth/landing";
 import { getCurrentAuthContext } from "@/lib/auth/server";
 
-export const metadata: Metadata = {
-  title: "Sign In",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return { title: t("signIn") };
+}
 
 export default async function LoginPage() {
+  const t = await getTranslations();
   const context = await getCurrentAuthContext();
 
   if (context?.profile.is_active) {
@@ -26,13 +29,13 @@ export default async function LoginPage() {
             <div>
               <h1 className="text-xl font-semibold">Darman</h1>
               <p className="text-sm text-muted-foreground">
-                Sign in to your pharmacy workspace
+                {t("signInToYourPharmacyWorkspace")}
               </p>
             </div>
           </div>
           <LoginForm />
           <p className="mt-5 text-center text-xs text-muted-foreground">
-            Staff accounts are created by the pharmacy administrator.
+            {t("staffAccountsAreCreatedByThePharmacy")}
           </p>
         </CardContent>
       </Card>

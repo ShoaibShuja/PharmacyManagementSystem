@@ -1,5 +1,7 @@
 "use client";
 
+import { getValidationMessage } from "@/lib/errors";
+import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircle } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -33,6 +35,7 @@ export function CategoryDialog({
   isPending,
   onSubmit,
 }: CategoryDialogProps) {
+  const t = useTranslations();
   const form = useForm<CategoryFormValues>({
     resolver: zodResolver(categorySchema),
     defaultValues: { name: "", description: "" },
@@ -47,31 +50,31 @@ export function CategoryDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add category</DialogTitle>
+          <DialogTitle>{t("addCategory")}</DialogTitle>
           <DialogDescription>
-            Categories make the medicine list easier to search and filter.
+            {t("categoriesMakeTheMedicineListEasierTo")}
           </DialogDescription>
         </DialogHeader>
         <form className="grid gap-5" onSubmit={form.handleSubmit(onSubmit)}>
           <div className="grid gap-2">
-            <Label htmlFor="category-name">Category name</Label>
+            <Label htmlFor="category-name">{t("categoryName")}</Label>
             <Input
               id="category-name"
               autoFocus
-              placeholder="Example: Pain Relief"
+              placeholder={t("examplePainRelief")}
               {...form.register("name")}
             />
             {form.formState.errors.name ? (
               <p className="text-xs text-destructive">
-                {form.formState.errors.name.message}
+                {getValidationMessage(t, form.formState.errors.name.message)}
               </p>
             ) : null}
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="category-description">Description</Label>
+            <Label htmlFor="category-description">{t("description")}</Label>
             <Textarea
               id="category-description"
-              placeholder="Optional short description"
+              placeholder={t("optionalShortDescription")}
               {...form.register("description")}
             />
           </div>
@@ -81,11 +84,11 @@ export function CategoryDialog({
               variant="outline"
               onClick={() => onOpenChange(false)}
             >
-              Cancel
+              {t("cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
               {isPending ? <LoaderCircle className="size-4 animate-spin" /> : null}
-              Add category
+              {t("addCategory")}
             </Button>
           </DialogFooter>
         </form>

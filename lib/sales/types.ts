@@ -45,8 +45,8 @@ export type CartItem = {
 export type ReceiptItem = {
   id: string;
   medicine_id: string;
-  medicine_name: string;
-  batch_number: string;
+  medicine_name: string | null;
+  batch_number: string | null;
   quantity: number;
   unit_price: number;
   line_total: number;
@@ -77,7 +77,7 @@ export type SaleHistoryItem = Pick<
 >;
 
 export type SaleHistoryDetail = SaleHistoryItem & {
-  sellerName: string;
+  sellerName: string | null;
   items: ReceiptItem[];
 };
 

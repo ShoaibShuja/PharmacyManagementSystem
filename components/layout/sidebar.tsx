@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AccountControls } from "@/components/layout/account-controls";
@@ -15,21 +16,22 @@ export function Sidebar({
   profile: UserProfile;
   email: string;
 }) {
+  const t = useTranslations();
   const pathname = usePathname();
   const navigationItems = getNavigationItems(profile.role).filter(
     (item) => item.href !== "/settings",
   );
 
   return (
-    <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r bg-card lg:flex">
+    <aside className="fixed inset-y-0 start-0 hidden w-64 flex-col border-e bg-card lg:flex">
       <div className="flex h-16 items-center gap-3 border-b px-6">
         <BrandMark className="size-9" priority />
         <div>
           <p className="text-sm font-semibold">Darman</p>
-          <p className="text-xs text-muted-foreground">Pharmacy Management</p>
+          <p className="text-xs text-muted-foreground">{t("pharmacyManagement")}</p>
         </div>
       </div>
-      <nav className="flex-1 space-y-1 overflow-y-auto p-4" aria-label="Primary navigation">
+      <nav className="flex-1 space-y-1 overflow-y-auto p-4" aria-label={t("primaryNavigation")}>
         {navigationItems.map((item) => {
           const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
 
@@ -48,7 +50,7 @@ export function Sidebar({
               )}
             >
               <item.icon className="size-4" aria-hidden="true" />
-              {item.label}
+              {t(item.label)}
             </Link>
           );
         })}

@@ -1,5 +1,7 @@
 "use client";
 
+import { getValidationMessage } from "@/lib/errors";
+import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Building2, LoaderCircle, LockKeyhole } from "lucide-react";
 import { useEffect } from "react";
@@ -37,6 +39,7 @@ export function PharmacySettingsForm({
   isPending: boolean;
   onSubmit: (values: PharmacySettingsFormValues) => void;
 }) {
+  const t = useTranslations();
   const form = useForm<PharmacySettingsFormValues>({
     resolver: zodResolver(pharmacySettingsSchema),
     defaultValues: getValues(settings),
@@ -54,16 +57,16 @@ export function PharmacySettingsForm({
             <Building2 className="size-5" />
           </div>
           <div>
-            <h2 className="font-semibold">Pharmacy profile</h2>
+            <h2 className="font-semibold">{t("pharmacyProfile")}</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              These details appear on receipts, reports, and stock warnings.
+              {t("theseDetailsAppearOnReceiptsReportsAnd")}
             </p>
           </div>
         </div>
         {!canEdit ? (
           <div className="flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground">
             <LockKeyhole className="size-3.5" />
-            View only
+            {t("viewOnly")}
           </div>
         ) : null}
       </div>
@@ -75,35 +78,35 @@ export function PharmacySettingsForm({
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
-              label="Pharmacy name"
+              label={t("pharmacyName")}
               error={form.formState.errors.pharmacy_name?.message}
               className="sm:col-span-2"
             >
               <Input
-                aria-label="Pharmacy name"
+                aria-label={t("pharmacyName")}
                 disabled={!canEdit}
                 {...form.register("pharmacy_name")}
               />
             </Field>
             <Field
-              label="Phone"
+              label={t("phone")}
               error={form.formState.errors.phone?.message}
             >
               <Input
-                aria-label="Phone"
+                aria-label={t("phone")}
                 type="tel"
                 disabled={!canEdit}
-                placeholder="Optional"
+                placeholder={t("optional")}
                 {...form.register("phone")}
               />
             </Field>
             <Field
-              label="Currency code"
+              label={t("currencyCode")}
               error={form.formState.errors.currency_code?.message}
-              hint="Use a 3-letter code such as USD, AFN, or PKR."
+              hint={t("useA3LetterCodeSuchAs")}
             >
               <Input
-                aria-label="Currency code"
+                aria-label={t("currencyCode")}
                 disabled={!canEdit}
                 maxLength={3}
                 className="uppercase"
@@ -111,25 +114,25 @@ export function PharmacySettingsForm({
               />
             </Field>
             <Field
-              label="Address"
+              label={t("address")}
               error={form.formState.errors.address?.message}
               className="sm:col-span-2"
             >
               <Textarea
-                aria-label="Address"
+                aria-label={t("address")}
                 disabled={!canEdit}
                 rows={3}
-                placeholder="Optional pharmacy address"
+                placeholder={t("optionalPharmacyAddress")}
                 {...form.register("address")}
               />
             </Field>
             <Field
-              label="Default expiry warning"
+              label={t("defaultExpiryWarning")}
               error={form.formState.errors.expiry_alert_days?.message}
-              hint="Dashboard alerts use this number of days."
+              hint={t("dashboardAlertsUseThisNumberOfDays")}
             >
               <Input
-                aria-label="Default expiry warning"
+                aria-label={t("defaultExpiryWarning")}
                 type="number"
                 min="0"
                 max="365"
@@ -141,16 +144,16 @@ export function PharmacySettingsForm({
               />
             </Field>
             <Field
-              label="Receipt footer note"
+              label={t("receiptFooterNote")}
               error={form.formState.errors.receipt_footer?.message}
-              hint="Example: Thank you for choosing our pharmacy."
+              hint={t("exampleThankYouForChoosingOurPharmacy")}
               className="sm:col-span-2"
             >
               <Textarea
-                aria-label="Receipt footer note"
+                aria-label={t("receiptFooterNote")}
                 disabled={!canEdit}
                 rows={3}
-                placeholder="Optional note printed at the bottom of receipts"
+                placeholder={t("optionalNotePrintedAtTheBottomOf")}
                 {...form.register("receipt_footer")}
               />
             </Field>
@@ -164,12 +167,12 @@ export function PharmacySettingsForm({
                 {isPending ? (
                   <LoaderCircle className="size-4 animate-spin" />
                 ) : null}
-                {isPending ? "Saving..." : "Save pharmacy settings"}
+                {isPending ? t("saving") : t("savePharmacySettings")}
               </Button>
             </div>
           ) : (
             <p className="rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">
-              Pharmacists can review these details. Only an Admin can change them.
+              {t("pharmacistsCanReviewTheseDetailsOnlyAn")}
             </p>
           )}
         </form>
@@ -191,12 +194,13 @@ function Field({
   className?: string;
   children: React.ReactNode;
 }) {
+  const t = useTranslations();
   return (
     <div className={`grid gap-2 ${className ?? ""}`}>
       <Label>{label}</Label>
       {children}
       {error ? (
-        <p className="text-xs text-destructive">{error}</p>
+        <p className="text-xs text-destructive">{getValidationMessage(t, error)}</p>
       ) : hint ? (
         <p className="text-xs text-muted-foreground">{hint}</p>
       ) : null}
