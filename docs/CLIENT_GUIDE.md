@@ -33,13 +33,18 @@ expiry warnings. Open an alert or list item to investigate it.
 ### Add or Update a Medicine
 
 1. Open **Medicines** and select **Add medicine**.
-2. Enter the brand name, generic name, category, barcode or SKU if used, price,
+2. Enter the brand name, generic name, category, unit, barcode or SKU if used, price,
    and reorder level.
 3. If the category is missing, select the plus button beside **Category**, add
    it, then select it from the category list. Your medicine details stay in place.
-4. Save. New medicines have zero stock until a delivery is received.
+4. Select the unit used to count and sell the medicine, such as a tablet, strip,
+   box, or bottle. If it is missing, use the plus button beside **Unit** to add it.
+   The new unit is shared with other staff and selected automatically.
+5. Save. New medicines have zero stock until a delivery is received.
 
-Use search and filters to find medicines. Deactivate a medicine instead of
+Use search and filters to find medicines. Open **All categories** and type in
+**Search categories** to find a category, then select it. Select **Clear** to
+reset the filters. Deactivate a medicine instead of
 deleting it. Cashiers can view medicine availability but cannot change it.
 
 ### Manage Stock and Expiry
@@ -118,7 +123,7 @@ The technical owner should follow `docs/DEPLOYMENT.md`. The live site needs:
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or the legacy anon key, not both)
 
-Before going live, apply all five Supabase migrations in order, create Admin,
+Before going live, apply all Supabase migrations in order, create Admin,
 Pharmacist, and Cashier test accounts, and complete the manual QA checklist.
 Never place a service-role key in the website environment.
 
@@ -155,6 +160,8 @@ AI demand forecasting unless the product scope is formally changed.
 
 ## Change History
 
+- **Medicine category filter update:** search the category dropdown to find a category quickly.
+- **Medicine unit update:** choose a unit from the list or add a shared unit beside the dropdown.
 - **Medicine form update:** categories can be added beside the category dropdown.
 - **Dialog update:** windows no longer close from outside clicks or Escape.
 - **Phases 0-9:** foundation, roles, catalog, inventory, dashboard, POS,

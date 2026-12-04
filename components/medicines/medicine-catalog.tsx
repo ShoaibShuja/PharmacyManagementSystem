@@ -14,7 +14,7 @@ import {
   Tags,
 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { CategoryDialog } from "@/components/medicines/category-dialog";
 import { MedicineDetailsDialog } from "@/components/medicines/medicine-details-dialog";
@@ -32,6 +32,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -86,6 +87,9 @@ export function MedicineCatalog({ role }: MedicineCatalogProps) {
   const deferredSearch = useDeferredValue(search);
   const [stockFilter, setStockFilter] = useState<StockFilter>("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [categorySearch, setCategorySearch] = useState("");
+  const categorySearchRef = useRef<HTMLInputElement>(null);
+  const focusCategorySearch = useRef(false);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("active");
   const [sort, setSort] = useState<SortOption>("name");
   const [page, setPage] = useState(1);
@@ -259,6 +263,9 @@ export function MedicineCatalog({ role }: MedicineCatalogProps) {
 
   const { categories, currencyCode, expiryAlertDays, medicines } =
     catalogQuery.data;
+  const matchingCategories = categories.filter((category) =>
+    category.name.toLowerCase().includes(categorySearch.trim().toLowerCase()),
+  );
   const lowStockCount = medicines.filter((medicine) => medicine.isLowStock).length;
   const expiryCount = medicines.filter(
     (medicine) => medicine.isExpiringSoon || medicine.hasExpiredStock,
@@ -341,21 +348,51 @@ export function MedicineCatalog({ role }: MedicineCatalogProps) {
             </Select>
             <Select
               value={categoryFilter}
+              onOpenChange={(open) => {
+                focusCategorySearch.current = open;
+                if (!open) setCategorySearch("");
+              }}
               onValueChange={(value) => {
                 setCategoryFilter(value);
                 setPage(1);
               }}
             >
               <SelectTrigger aria-label="Category filter">
-                <SelectValue placeholder="All categories" />
+                <SelectValue>
+                  {categories.find((category) => category.id === categoryFilter)?.name ??
+                    "All categories"}
+                </SelectValue>
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent
+                onFocusCapture={() => {
+                  if (focusCategorySearch.current && categorySearchRef.current) {
+                    focusCategorySearch.current = false;
+                    categorySearchRef.current.focus();
+                  }
+                }}
+              >
+                <Input
+                  ref={categorySearchRef}
+                  aria-label="Search categories"
+                  placeholder="Search categories..."
+                  value={categorySearch}
+                  onChange={(event) => setCategorySearch(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key !== "Escape" && event.key !== "ArrowDown") {
+                      event.stopPropagation();
+                    }
+                  }}
+                  className="mb-1"
+                />
                 <SelectItem value="all">All categories</SelectItem>
-                {categories.map((category) => (
+                {matchingCategories.map((category) => (
                   <SelectItem key={category.id} value={category.id}>
                     {category.name}
                   </SelectItem>
                 ))}
+                {categorySearch.trim() && matchingCategories.length === 0 ? (
+                  <p className="px-2 py-1.5 text-sm text-muted-foreground">No categories found.</p>
+                ) : null}
               </SelectContent>
             </Select>
             <Select
@@ -481,14 +518,17 @@ export function MedicineCatalog({ role }: MedicineCatalogProps) {
         medicine={editingMedicine}
         categories={categories}
         isPending={medicineMutation.isPending}
+        onAddCategory={() => setCategoryOpen(true)}
         onSubmit={(values) => medicineMutation.mutate(values)}
       />
-      <CategoryDialog
-        open={categoryOpen}
-        onOpenChange={setCategoryOpen}
-        isPending={categoryMutation.isPending}
-        onSubmit={(values) => categoryMutation.mutate(values)}
-      />
+      {categoryOpen ? (
+        <CategoryDialog
+          open={categoryOpen}
+          onOpenChange={setCategoryOpen}
+          isPending={categoryMutation.isPending}
+          onSubmit={(values) => categoryMutation.mutate(values)}
+        />
+      ) : null}
       <MedicineDetailsDialog
         medicine={detailsMedicine}
         open={detailsMedicine !== null}

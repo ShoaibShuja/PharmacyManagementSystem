@@ -37,6 +37,12 @@ export type Database = {
         };
         Relationships: [];
       };
+      medicine_units: {
+        Row: { name: string };
+        Insert: { name: string };
+        Update: { name?: string };
+        Relationships: [];
+      };
       medicine_categories: {
         Row: {
           id: string;

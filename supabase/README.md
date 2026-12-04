@@ -8,14 +8,25 @@ Vercel environment variables, post-deploy testing, backups, and rollback, see
 
 Use one of these supported methods:
 
-1. Install the Supabase CLI, run `supabase init` when `config.toml` is missing,
-   link the project, and run `supabase db push`.
+1. Use the Supabase CLI and link the project. Check remote migration history with
+   `supabase migration list --remote`, then preview pending changes with
+   `supabase db push --remote --dry-run` before applying them with
+   `supabase db push --remote`. Verify the target and migration history first,
+   especially when earlier migrations were applied through the SQL Editor.
 2. Open the Supabase SQL Editor and run migrations in filename order:
    - `migrations/202606180001_initial_schema.sql`
    - `migrations/202606190001_complete_sale_rpc.sql`
    - `migrations/202606190002_purchase_order_workflow.sql`
    - `migrations/202606190003_admin_settings.sql`
    - `migrations/202606190004_production_hardening.sql`
+   - `migrations/202612040001_medicine_units.sql`
+
+On this computer, Supabase CLI 3.5.0 is installed under
+`%LOCALAPPDATA%\codex-supabase-cli\node_modules\.bin` and is on the user PATH.
+A new terminal may be needed to pick up the PATH. The current session's
+`SUPABASE_ACCESS_TOKEN` was rejected; replace or remove that environment variable
+and sign in with `supabase login` using an account with project access. A database
+password may also be needed. Never put either credential in the repository.
 
 For local development seed data, run `seed.sql` after the migration.
 
