@@ -4,7 +4,9 @@ Last updated: December 4, 2026.
 
 ## Current Phase
 
-Admin account creation: Settings can create staff accounts with a name, email, password and role. Configure the server-only `SUPABASE_SERVICE_ROLE_KEY`; no migration is required.
+Staff account editing: Admins can edit name, email, password, and active status, and change roles. Apply `202612040003_edit_staff_accounts.sql` and configure the server-only service-role key for email and password changes. Admins cannot deactivate themselves.
+
+Staff account creation is not present in the current code; create accounts in Supabase Authentication.
 
 Sale attribution update: sales history and sales reports show and search the recorded seller; CSV and PDF sales exports include the seller. Apply migration `202612040002_sale_sellers.sql` before deployment.
 
@@ -75,6 +77,7 @@ Migrations, all required in filename order:
 5. `202606190004_production_hardening.sql`
 6. `202612040001_medicine_units.sql` (apply before deploying the medicine unit update)
 7. `202612040002_sale_sellers.sql` (apply before deploying the sale attribution update)
+8. `202612040003_edit_staff_accounts.sql` (apply before deploying account editing)
 
 The medicine units migration seeds common units and copies existing medicine unit values. `supabase/seed.sql` contains reset/demo data; it is not a production migration.
 
@@ -84,9 +87,9 @@ Required:
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-- `SUPABASE_SERVICE_ROLE_KEY` (server only, required for account creation)
+- `SUPABASE_SERVICE_ROLE_KEY` (server only, required for staff email and password changes)
 
-Legacy alternative: `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Configure one public key, not both. The service-role key is used only by the server-side account creation action; no application URL is required. See `.env.example`.
+Legacy alternative: `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Configure one public key, not both. The service-role key is used only by the server-side account editing action; no application URL is required. See `.env.example`.
 
 ## Security and RLS Status
 
@@ -117,7 +120,9 @@ Current and maintained:
 
 ## Latest Test and Build Status
 
-Account creation: schema self-check, lint, typecheck, and production build passed; signed-in Supabase verification is pending.
+Staff account editing: lint, typecheck, production build, and schema checks are recorded after implementation; live Supabase authorization and account changes require manual verification.
+
+Staff account creation is not implemented in the current code.
 
 Sale attribution update: lint, typecheck, and production build passed on December 4, 2026; signed-in role and migration verification remain pending.
 

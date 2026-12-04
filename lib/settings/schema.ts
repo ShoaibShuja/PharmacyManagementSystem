@@ -30,3 +30,12 @@ export const userRoleSchema = z.object({
 export type PharmacySettingsFormValues = z.infer<
   typeof pharmacySettingsSchema
 >;
+
+export const editUserSchema = z.object({
+  userId: z.string().uuid(),
+  full_name: z.string().trim().min(1, "Name is required.").max(120),
+  email: z.string().trim().email("Enter a valid email address.").max(254),
+  password: z.string().refine((value) => !value || value.length >= 8, "Password must be at least 8 characters."),
+  is_active: z.boolean(),
+});
+export type EditUserValues = z.infer<typeof editUserSchema>;
