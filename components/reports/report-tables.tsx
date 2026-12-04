@@ -50,6 +50,7 @@ export function SalesReportTable({
           <TableRow>
             <TableHead>Sale</TableHead>
             <TableHead>Date</TableHead>
+            <TableHead>Sold by</TableHead>
             <TableHead>Payment</TableHead>
             <TableHead className="text-right">Subtotal</TableHead>
             <TableHead className="text-right">Discount</TableHead>
@@ -65,6 +66,7 @@ export function SalesReportTable({
                   ? dateFormatter.format(new Date(sale.completed_at))
                   : "Not recorded"}
               </TableCell>
+              <TableCell>{sale.sellerName}</TableCell>
               <TableCell className="capitalize">{sale.payment_method}</TableCell>
               <MoneyCell value={sale.subtotal} currencyCode={currencyCode} />
               <MoneyCell value={sale.discount_amount} currencyCode={currencyCode} />

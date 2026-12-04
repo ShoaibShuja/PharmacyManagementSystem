@@ -115,6 +115,13 @@ export async function getPosData(): Promise<PosData> {
   };
 }
 
+export async function getSaleSellers(saleIds: string[]) {
+  if (saleIds.length === 0) return new Map<string, string>();
+  const { data, error } = await createClient().rpc("get_sale_sellers", { sale_ids: saleIds });
+  if (error) throw new Error(error.message);
+  return new Map(data.map((seller) => [seller.sale_id, seller.seller_name]));
+}
+
 export async function getSalesHistory(): Promise<SalesHistoryData> {
   const supabase = createClient();
   const [salesResult, medicinesResult, batchesResult] = await Promise.all([
@@ -173,8 +180,10 @@ export async function getSalesHistory(): Promise<SalesHistoryData> {
     itemsBySale.set(item.sale_id, items);
   }
 
+  const sellers = await getSaleSellers(saleIds);
   const history: SaleHistoryDetail[] = sales.map((sale) => ({
     ...sale,
+    sellerName: sellers.get(sale.id) ?? "Unknown",
     items: itemsBySale.get(sale.id) ?? [],
   }));
 

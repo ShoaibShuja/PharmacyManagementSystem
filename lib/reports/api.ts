@@ -1,3 +1,4 @@
+import { getSaleSellers } from "@/lib/sales/api";
 import { createClient } from "@/lib/supabase/client";
 import type { ReportsPageData } from "@/lib/reports/types";
 
@@ -63,8 +64,11 @@ export async function getReportsPageData(): Promise<ReportsPageData> {
     throw new Error("Application settings could not be loaded.");
   }
 
+  const sales = salesResult.data ?? [];
+  const sellers = await getSaleSellers(sales.map((sale) => sale.id));
+
   return {
-    sales: salesResult.data ?? [],
+    sales: sales.map((sale) => ({ ...sale, sellerName: sellers.get(sale.id) ?? "Unknown" })),
     saleItems: saleItemsResult.data ?? [],
     medicines: medicinesResult.data ?? [],
     batches: batchesResult.data ?? [],

@@ -876,6 +876,7 @@ function SalesHistory({
         const matchesSearch =
           !term ||
           sale.sale_number.toLowerCase().includes(term) ||
+          sale.sellerName.toLowerCase().includes(term) ||
           sale.items.some(
             (item) =>
               item.medicine_name.toLowerCase().includes(term) ||
@@ -905,7 +906,7 @@ function SalesHistory({
               setSearch(value);
               setPage(1);
             }}
-            placeholder="Search receipt, medicine, or batch"
+            placeholder="Search receipt, seller, medicine, or batch"
             label="Search sales history"
           />
           <Select
@@ -966,6 +967,7 @@ function SalesHistory({
                   <TableRow>
                     <TableHead>Sale</TableHead>
                     <TableHead>Date</TableHead>
+                    <TableHead>Sold by</TableHead>
                     <TableHead>Payment</TableHead>
                     <TableHead>Items</TableHead>
                     <TableHead className="text-right">Total</TableHead>
@@ -983,6 +985,7 @@ function SalesHistory({
                           new Date(sale.completed_at ?? sale.created_at),
                         )}
                       </TableCell>
+                      <TableCell>{sale.sellerName}</TableCell>
                       <TableCell className="capitalize">
                         {sale.payment_method}
                       </TableCell>
@@ -1020,6 +1023,7 @@ function SalesHistory({
                 >
                   <div>
                     <p className="font-medium">{sale.sale_number}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Sold by {sale.sellerName}</p>
                     <p className="mt-1 text-xs capitalize text-muted-foreground">
                       {dateTimeFormatter.format(
                         new Date(sale.completed_at ?? sale.created_at),

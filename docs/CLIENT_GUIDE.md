@@ -63,7 +63,8 @@ sell expired stock.
 4. Print or download the receipt PDF if needed, then select **Start next sale**.
 
 Completed sales deduct stock automatically. A Cashier sees only their own sales
-history; Admins and Pharmacists can see the wider sales history.
+history; Admins and Pharmacists can see the wider sales history. The **Sold by**
+field shows who completed each sale. Search by their name to find their sales.
 
 ### Suppliers and Purchase Orders
 
@@ -87,6 +88,8 @@ expired medicine from saleable stock according to your pharmacy procedure.
 Open **Reports** and select Sales, Inventory, Expiry, or Purchases. Set the
 date range or filters, review the totals, then use **CSV** for Excel or **PDF**
 for a printable report. Exports contain the currently visible filtered data.
+The sales report and its exports include **Sold by**. Search for a staff name
+to see their sales.
 
 ## Search and Lists
 
@@ -159,6 +162,8 @@ insurance, multi-branch management, loyalty programmes, full accounting, and
 AI demand forecasting unless the product scope is formally changed.
 
 ## Change History
+
+- **Sale attribution update:** sales history, sales reports, and sales exports show who completed each sale.
 
 - **Medicine category filter update:** search the category dropdown to find a category quickly.
 - **Medicine unit update:** choose a unit from the list or add a shared unit beside the dropdown.
