@@ -502,6 +502,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      update_staff_profile: {
+        Args: { requested_user_id: string; requested_name: string; requested_active: boolean };
+        Returns: undefined;
+      };
       change_user_role: {
         Args: {
           requested_user_id: string;

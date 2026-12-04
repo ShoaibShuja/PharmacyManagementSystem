@@ -28,6 +28,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { editUserSchema, type EditUserValues } from "@/lib/settings/schema";
 import type { AppRole } from "@/lib/auth/types";
 import type { ManagedUser } from "@/lib/settings/types";
 
@@ -47,12 +50,15 @@ export function UserManagement({
   currentUserId,
   isPending,
   onRoleChange,
+  onEdit,
 }: {
   users: ManagedUser[];
   currentUserId: string;
   isPending: boolean;
   onRoleChange: (userId: string, role: AppRole) => Promise<void>;
+  onEdit: (values: EditUserValues) => Promise<void>;
 }) {
+  const [editing, setEditing] = useState<ManagedUser | null>(null);
   const [pendingChange, setPendingChange] =
     useState<PendingRoleChange | null>(null);
   const counts = useMemo(
@@ -104,6 +110,7 @@ export function UserManagement({
                       <TableHead>User</TableHead>
                       <TableHead>Status</TableHead>
                       <TableHead className="w-52">Role</TableHead>
+                      <TableHead className="w-px"><span className="sr-only">Actions</span></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -134,6 +141,7 @@ export function UserManagement({
                             }
                           />
                         </TableCell>
+                        <TableCell className="w-px"><Button variant="outline" size="sm" onClick={() => setEditing(user)}>Edit</Button></TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -158,6 +166,7 @@ export function UserManagement({
                         {user.is_active ? "Active" : "Inactive"}
                       </Badge>
                     </div>
+                    <Button variant="outline" size="sm" onClick={() => setEditing(user)}>Edit account</Button>
                     <RoleSelect
                       user={user}
                       currentUserId={currentUserId}
@@ -170,6 +179,8 @@ export function UserManagement({
           )}
         </CardContent>
       </Card>
+
+      {editing && <EditUserDialog user={editing} currentUserId={currentUserId} isPending={isPending} onClose={() => setEditing(null)} onEdit={onEdit} />}
 
       <Dialog
         open={pendingChange !== null}
@@ -270,4 +281,31 @@ function RoleCount({ label, value }: { label: string; value: number }) {
       <p className="text-xs text-muted-foreground">{label}</p>
     </div>
   );
+}
+
+function EditUserDialog({ user, currentUserId, isPending, onClose, onEdit }: {
+  user: ManagedUser; currentUserId: string; isPending: boolean;
+  onClose: () => void; onEdit: (values: EditUserValues) => Promise<void>;
+}) {
+  const [values, setValues] = useState<EditUserValues>({ userId: user.id, full_name: user.full_name, email: user.email, password: "", is_active: user.is_active });
+  const [error, setError] = useState("");
+  return <Dialog open onOpenChange={(open) => { if (!open && !isPending) onClose(); }}>
+    <DialogContent>
+      <DialogHeader><DialogTitle>Edit account</DialogTitle><DialogDescription>Update staff details and access. Leave password blank to keep it unchanged.</DialogDescription></DialogHeader>
+      <form className="space-y-4" onSubmit={async (event) => {
+        event.preventDefault();
+        const result = editUserSchema.safeParse(values);
+        if (!result.success) { setError(result.error.issues[0]?.message ?? "Check the account details."); return; }
+        setError("");
+        try { await onEdit(result.data); onClose(); } catch { /* Parent displays the error. */ }
+      }}>
+        <div className="space-y-2"><Label htmlFor="edit-user-name">Full name</Label><Input id="edit-user-name" value={values.full_name} onChange={(event) => setValues({ ...values, full_name: event.target.value })} maxLength={120} required /></div>
+        <div className="space-y-2"><Label htmlFor="edit-user-email">Email</Label><Input id="edit-user-email" type="email" value={values.email} onChange={(event) => setValues({ ...values, email: event.target.value })} required /></div>
+        <div className="space-y-2"><Label htmlFor="edit-user-password">New password</Label><Input id="edit-user-password" type="password" autoComplete="new-password" value={values.password} onChange={(event) => setValues({ ...values, password: event.target.value })} /></div>
+        <div className="space-y-2"><Label htmlFor="edit-user-status">Status</Label><Select value={values.is_active ? "active" : "inactive"} disabled={user.id === currentUserId} onValueChange={(value) => setValues({ ...values, is_active: value === "active" })}><SelectTrigger id="edit-user-status"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Active</SelectItem><SelectItem value="inactive">Inactive</SelectItem></SelectContent></Select>{user.id === currentUserId && <p className="text-xs text-muted-foreground">You cannot deactivate your own account.</p>}</div>
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        <DialogFooter><Button type="button" variant="outline" disabled={isPending} onClick={onClose}>Cancel</Button><Button type="submit" disabled={isPending}>{isPending ? "Saving..." : "Save changes"}</Button></DialogFooter>
+      </form>
+    </DialogContent>
+  </Dialog>;
 }

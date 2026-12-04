@@ -15,9 +15,16 @@ or multiple branches.
 | Pharmacist | Medicines, stock, sales, suppliers, purchases, reports, and view-only settings. |
 | Cashier | Sales and medicine availability only. |
 
-Sign in with the email and password given by the Admin. Use **Sign out** before
+Sign in with the email and password given by the Admin. Select the eye beside the password to show or hide it. Use **Sign out** before
 leaving a shared computer. Cashiers open **Sales** first; Admins and Pharmacists
 open the **Dashboard** first.
+
+### Reset a Forgotten Password
+
+1. On the sign-in page, select **Forgot password?** and enter your account email.
+2. Check your email and open the recovery link in the same browser where you requested it.
+3. Enter and confirm a new password of at least eight characters, then sign in.
+4. If the link expires or does not work, request a new one. Ask an Admin if the email does not arrive.
 
 ## Daily Work
 
@@ -101,9 +108,9 @@ lists.
 ## Settings
 
 Only Admins can edit pharmacy name, address, phone, currency, receipt message,
-and expiry-alert period. Pharmacists can view these settings. Admins can create staff accounts and change another staff member's role; they cannot change their own role.
+and expiry-alert period. Pharmacists can view these settings. Admins can edit staff accounts and change another staff member's role; they cannot change their own role or deactivate themselves.
 
-To create an account, open **Settings**, select **Add user**, enter the staff member's name, email and password, choose a role, and select **Create account**. Share the password securely. If the selected role could not be applied, the account is created as Cashier and you can change its role in the user list.
+Create staff accounts in Supabase Authentication. To edit an account, open **Settings**, select **Edit** beside the user, update the name, email, status, or enter a new password, and save. Leave the password blank to keep it unchanged. Use the role selector to change another user's role. Inactive staff cannot access pharmacy data; reactivating them restores access. Share new passwords securely. Email and password changes require the server-only service-role key.
 
 ## File Uploads
 
@@ -126,7 +133,9 @@ The technical owner should follow `docs/DEPLOYMENT.md`. The live site needs:
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or the legacy anon key, not both)
-- `SUPABASE_SERVICE_ROLE_KEY`, a secret server-only key needed to create accounts
+- `SUPABASE_SERVICE_ROLE_KEY`, a secret server-only key needed to change staff email addresses and passwords
+
+In Supabase Authentication URL Configuration, add the site address followed by `/auth/callback` to the allowed redirect URLs for each environment. Configure working email delivery and test a recovery email. The recovery email template must use the standard confirmation URL.
 
 Before going live, apply all Supabase migrations in order, create Admin,
 Pharmacist, and Cashier test accounts, and complete the manual QA checklist.
@@ -165,7 +174,13 @@ AI demand forecasting unless the product scope is formally changed.
 
 ## Change History
 
-- **Staff account update:** Admins can create staff accounts from Settings.
+- **Settings layout update:** the staff table uses its width without extra space after the Edit button.
+
+- **Login update:** the eye button shows or hides the password.
+
+- **Password recovery:** staff can request an email link and choose a new password.
+
+- **Staff account update:** Admins can edit staff details and activate or deactivate accounts.
 
 - **Sale attribution update:** sales history, sales reports, and sales exports show who completed each sale.
 

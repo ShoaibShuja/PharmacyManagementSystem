@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
-import { CircleAlert, LoaderCircle } from "lucide-react";
+import { useActionState, useState } from "react";
+import Link from "next/link";
+import { CircleAlert, Eye, EyeOff, LoaderCircle } from "lucide-react";
 import {
   loginAction,
   type LoginState,
@@ -11,6 +12,7 @@ import { Button } from "@/components/ui/button";
 const initialState: LoginState = { error: null };
 
 export function LoginForm() {
+  const [showPassword, setShowPassword] = useState(false);
   const [state, formAction, isPending] = useActionState(
     loginAction,
     initialState,
@@ -39,17 +41,31 @@ export function LoginForm() {
           className="h-10 w-full rounded-md border bg-background px-3 font-normal outline-none focus:ring-2 focus:ring-ring disabled:opacity-60"
         />
       </label>
-      <label className="block space-y-2 text-sm font-medium">
-        Password
-        <input
-          type="password"
-          name="password"
-          autoComplete="current-password"
-          required
-          disabled={isPending}
-          className="h-10 w-full rounded-md border bg-background px-3 font-normal outline-none focus:ring-2 focus:ring-ring disabled:opacity-60"
-        />
-      </label>
+      <div className="space-y-2 text-sm font-medium">
+        <label htmlFor="login-password">Password</label>
+        <div className="relative">
+          <input
+            id="login-password"
+            type={showPassword ? "text" : "password"}
+            name="password"
+            autoComplete="current-password"
+            required
+            disabled={isPending}
+            className="h-10 w-full rounded-md border bg-background pl-3 pr-12 font-normal outline-none focus:ring-2 focus:ring-ring disabled:opacity-60"
+          />
+          <button
+            type="button"
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-pressed={showPassword}
+            onClick={() => setShowPassword((visible) => !visible)}
+            disabled={isPending}
+            className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+          >
+            {showPassword ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
+          </button>
+        </div>
+      </div>
+      <div className="text-right text-sm"><Link href="/forgot-password" className="text-primary underline-offset-4 hover:underline">Forgot password?</Link></div>
       <Button type="submit" className="w-full" disabled={isPending}>
         {isPending ? (
           <>
