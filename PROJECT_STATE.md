@@ -4,6 +4,8 @@ Last updated: December 4, 2026.
 
 ## Current Phase
 
+Settings layout update: removed an empty desktop users table column and constrained the action column so the Edit button sits at the right edge.
+
 Login password visibility: select the eye button to show or hide the password while signing in.
 
 Password recovery: users can request a recovery email and set a new password. Add each deployment URL ending in `/auth/callback` to Supabase Authentication redirect URLs and configure email delivery. Open the link in the same browser. No database migration is required.
@@ -123,6 +125,8 @@ Current and maintained:
 - The application targets browsers supported by Next.js 16. Extremely old browsers and obsolete embedded webviews cannot be guaranteed; use a current Chrome, Edge, Firefox, or Safari release.
 
 ## Latest Test and Build Status
+
+Settings layout update: lint, typecheck, and production build passed on December 4, 2026; signed-in visual verification is pending.
 
 Login password visibility: lint, typecheck, and production build passed on December 4, 2026; browser verification is pending.
 

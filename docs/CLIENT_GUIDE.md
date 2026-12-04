@@ -174,6 +174,8 @@ AI demand forecasting unless the product scope is formally changed.
 
 ## Change History
 
+- **Settings layout update:** the staff table uses its width without extra space after the Edit button.
+
 - **Login update:** the eye button shows or hides the password.
 
 - **Password recovery:** staff can request an email link and choose a new password.

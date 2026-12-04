@@ -110,8 +110,7 @@ export function UserManagement({
                       <TableHead>User</TableHead>
                       <TableHead>Status</TableHead>
                       <TableHead className="w-52">Role</TableHead>
-                      <TableHead><span className="sr-only">Actions</span></TableHead>
-                      <TableHead><span className="sr-only">Actions</span></TableHead>
+                      <TableHead className="w-px"><span className="sr-only">Actions</span></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -142,7 +141,7 @@ export function UserManagement({
                             }
                           />
                         </TableCell>
-                        <TableCell><Button variant="outline" size="sm" onClick={() => setEditing(user)}>Edit</Button></TableCell>
+                        <TableCell className="w-px"><Button variant="outline" size="sm" onClick={() => setEditing(user)}>Edit</Button></TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
