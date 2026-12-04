@@ -4,6 +4,8 @@ Last updated: December 4, 2026.
 
 ## Current Phase
 
+Medicine unit update: Admins and Pharmacists can select a counting unit and add shared unit types from the medicine form. Existing medicine unit values remain unchanged.
+
 Medicine form update: Admins and Pharmacists can add a category beside the category dropdown without leaving the medicine form.
 
 Phase 24 complete: cross-device reliability hardening for cached deployments, restricted browser storage, transient network failures, older JavaScript and CSS support, and application-level error recovery.
@@ -48,7 +50,7 @@ The core single-branch Pharmacy Management System MVP is feature-complete and re
 
 Tables:
 
-- `profiles`, `medicine_categories`, `suppliers`, `medicines`
+- `profiles`, `medicine_categories`, `medicine_units`, `suppliers`, `medicines`
 - `inventory_batches`, `sales`, `sale_items`
 - `purchase_orders`, `purchase_order_items`, `inventory_adjustments`
 - `app_settings`
@@ -65,8 +67,9 @@ Migrations, all required in filename order:
 3. `202606190002_purchase_order_workflow.sql`
 4. `202606190003_admin_settings.sql`
 5. `202606190004_production_hardening.sql`
+6. `202612040001_medicine_units.sql` (apply before deploying the medicine unit update)
 
-No new migration was added in the latest commit. `supabase/seed.sql` was expanded with realistic reset/demo data; it is not a production migration.
+The medicine units migration seeds common units and copies existing medicine unit values. `supabase/seed.sql` contains reset/demo data; it is not a production migration.
 
 ## Environment Variables
 
@@ -79,6 +82,7 @@ Legacy alternative: `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Configure one public key, n
 
 ## Security and RLS Status
 
+- Supabase CLI 3.5.0 is installed on this computer and the project has CLI configuration. The current session's access token was rejected; authentication and remote migration history still need verification.
 - RLS and role-aware route/UI guards are implemented.
 - Inventory, sales, purchase, and adjustment mutations use protected transactional RPCs; direct browser writes are removed.
 - Profile creation is handled by an Auth trigger; role changes use the protected `change_user_role` RPC, with self-role changes blocked.
@@ -105,6 +109,8 @@ Current and maintained:
 
 ## Latest Test and Build Status
 
+Medicine unit update: lint, typecheck, and production build passed on December 4, 2026; signed-in database verification is pending.
+
 Medicine form update: `npm run lint`, `npm run typecheck`, and `npm run build` passed on December 4, 2026. Manual category creation remains to be checked with a signed-in account.
 
 Passed on December 4, 2026: `npm run lint`, `npm run typecheck`, and `npm run build`.
@@ -117,5 +123,7 @@ Passed on August 4, 2026:
 - `git diff --check`
 
 ## Next Recommended Step
+
+Apply the medicine units migration and verify unit creation and selection with Admin and Pharmacist accounts.
 
 Deploy Phase 24 to Vercel, then test the deployed URL on the previously affected devices. Open it once normally, once in private browsing, switch themes, disconnect/reconnect the network, and verify role-specific navigation with Admin, Pharmacist, and Cashier accounts.

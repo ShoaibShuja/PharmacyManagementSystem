@@ -1,9 +1,11 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LoaderCircle, Plus } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,6 +17,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { getUserErrorMessage } from "@/lib/errors";
+import { createClient } from "@/lib/supabase/client";
 import {
   Select,
   SelectContent,
@@ -84,9 +88,37 @@ export function MedicineFormDialog({
   onAddCategory,
   onSubmit,
 }: MedicineFormDialogProps) {
+  const queryClient = useQueryClient();
+  const [unitOpen, setUnitOpen] = useState(false);
+  const [unitName, setUnitName] = useState("");
+  const [unitError, setUnitError] = useState("");
   const form = useForm<MedicineFormValues>({
     resolver: zodResolver(medicineSchema),
     defaultValues,
+  });
+
+  const unitsQuery = useQuery({
+    queryKey: ["medicine-units"],
+    enabled: open,
+    queryFn: async () => {
+      const { data, error } = await createClient().from("medicine_units").select("name").order("name");
+      if (error) throw error;
+      return data.map((unit) => unit.name);
+    },
+  });
+  const unitMutation = useMutation({
+    mutationFn: async (name: string) => {
+      const { error } = await createClient().from("medicine_units").insert({ name });
+      if (error) throw error;
+      return name;
+    },
+    onSuccess: async (name) => {
+      await queryClient.invalidateQueries({ queryKey: ["medicine-units"] });
+      form.setValue("unit", name, { shouldValidate: true });
+      setUnitOpen(false);
+      toast.success("Unit added.");
+    },
+    onError: (error) => toast.error(getUserErrorMessage(error)),
   });
 
   useEffect(() => {
@@ -96,6 +128,7 @@ export function MedicineFormDialog({
   }, [form, medicine, open]);
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
@@ -195,11 +228,28 @@ export function MedicineFormDialog({
               </div>
             </FormField>
             <FormField label="Unit" error={form.formState.errors.unit?.message}>
-              <Input
-                aria-label="Unit"
-                placeholder="unit, box, bottle"
-                {...form.register("unit")}
-              />
+              <div className="flex min-w-0 gap-2">
+                <Controller control={form.control} name="unit" render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger aria-label="Unit" aria-invalid={!!form.formState.errors.unit}>
+                      <SelectValue placeholder="Select unit" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Array.from(new Set([...(unitsQuery.data ?? []), field.value].filter(Boolean))).sort().map((unit) => (
+                        <SelectItem key={unit} value={unit}>{unit}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )} />
+                <Button type="button" variant="outline" size="icon" className="shrink-0"
+                  aria-label="Add unit" title="Add unit"
+                  onClick={() => { setUnitName(""); setUnitError(""); setUnitOpen(true); }}>
+                  <Plus className="size-4" />
+                </Button>
+              </div>
+              {unitsQuery.isError ? (
+                <p className="text-xs text-destructive">Could not load units. <button type="button" className="underline" onClick={() => unitsQuery.refetch()}>Try again</button></p>
+              ) : null}
             </FormField>
             <FormField label="SKU" error={form.formState.errors.sku?.message}>
               <Input
@@ -290,6 +340,35 @@ export function MedicineFormDialog({
         </form>
       </DialogContent>
     </Dialog>
+    <Dialog open={unitOpen} onOpenChange={setUnitOpen}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Add unit</DialogTitle>
+          <DialogDescription>Add a unit used to count or sell medicine.</DialogDescription>
+        </DialogHeader>
+        <form className="grid gap-5" onSubmit={(event) => {
+          event.preventDefault();
+          const result = medicineSchema.shape.unit.safeParse(unitName);
+          if (!result.success) { setUnitError(result.error.issues[0].message); return; }
+          if (unitsQuery.data?.some((unit) => unit.toLowerCase() === result.data.toLowerCase())) {
+            setUnitError("This unit already exists."); return;
+          }
+          setUnitError("");
+          unitMutation.mutate(result.data);
+        }}>
+          <div className="grid gap-2">
+            <Label htmlFor="unit-name">Unit name</Label>
+            <Input id="unit-name" autoFocus maxLength={40} value={unitName} onChange={(event) => setUnitName(event.target.value)} aria-invalid={!!unitError} aria-describedby={unitError ? "unit-error" : undefined} placeholder="Example: vial" />
+            {unitError ? <p id="unit-error" className="text-xs text-destructive">{unitError}</p> : null}
+          </div>
+          <DialogFooter className="gap-2">
+            <Button type="button" variant="outline" onClick={() => setUnitOpen(false)}>Cancel</Button>
+            <Button type="submit" disabled={unitMutation.isPending}>{unitMutation.isPending ? <LoaderCircle className="size-4 animate-spin" /> : null}Add unit</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+    </>
   );
 }
 
