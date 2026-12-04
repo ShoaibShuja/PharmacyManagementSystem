@@ -4,6 +4,9 @@ Last updated: December 5, 2026.
 
 ## Current Phase
 
+Language selector appearance update: the sign-in, recovery, and signed-in
+headers use the shared dropdown style with a language icon.
+
 Darman supports English, Afghan Farsi (Dari), and Pashto through next-intl. Staff can switch languages on sign-in, recovery, and signed-in screens. The browser remembers the selection. Dari and Pashto use right-to-left layouts. Dates keep the Gregorian calendar, and displayed times use Kabul time.
 
 Settings layout update: removed an empty desktop users table column and constrained the action column so the Edit button sits at the right edge.
@@ -129,6 +132,9 @@ Current and maintained:
 - The application targets browsers supported by Next.js 16. Extremely old browsers and obsolete embedded webviews cannot be guaranteed; use a current Chrome, Edge, Firefox, or Safari release.
 
 ## Latest Test and Build Status
+
+Language selector update: lint, typecheck, and production build passed. Mobile browser checks
+covered English, Dari, Pashto, and language persistence on password recovery.
 
 Localization verification passed on December 5, 2026. Commands included `npm run lint`, `npm run typecheck`, `npm run build`, `npm run test:i18n`, and the account schema check. Chrome verification with a local Supabase fixture covered language persistence, desktop and mobile layouts, role access, recovery callbacks, retaining an in-progress sale, and localized receipt and report exports. This feature needs no database migration or new environment variable.
 

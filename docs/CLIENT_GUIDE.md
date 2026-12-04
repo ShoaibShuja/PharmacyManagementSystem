@@ -10,7 +10,8 @@ or multiple branches.
 ## Change the Language
 
 Use the language list on the sign-in or password recovery page, or in the top
-bar after signing in. Choose **English**, **فارسی**, or **پښتو**. The browser
+bar after signing in. Select the language icon and choose **English**, **فارسی**,
+or **پښتو**. The browser
 remembers your choice, and you can switch languages during a sale without
 losing items in the cart.
 

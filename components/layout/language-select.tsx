@@ -3,7 +3,15 @@
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { Languages } from "lucide-react";
 import { localeCookie, resolveLocale } from "@/i18n/locale";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export function LanguageSelect() {
   const t = useTranslations();
@@ -12,22 +20,28 @@ export function LanguageSelect() {
   const [pending, startTransition] = useTransition();
 
   return (
-    <select
-      aria-label={t("language")}
-      dir="auto"
-      className="h-9 max-w-28 rounded-md border bg-background px-2 text-sm"
+    <Select
       value={locale}
       disabled={pending}
-      onChange={(event) => {
-        const selected = resolveLocale(event.target.value);
+      onValueChange={(value) => {
+        const selected = resolveLocale(value);
         const secure = location.protocol === "https:" ? "; Secure" : "";
         document.cookie = `${localeCookie}=${selected}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
         startTransition(() => router.refresh());
       }}
     >
-      <option value="en" lang="en">English</option>
-      <option value="fa-AF" lang="fa-AF">فارسی</option>
-      <option value="ps-AF" lang="ps-AF">پښتو</option>
-    </select>
+      <SelectTrigger
+        aria-label={t("language")}
+        className="h-9 w-auto gap-2 border-border/80 px-3 font-medium shadow-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <Languages aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent align="end" className="min-w-36">
+        <SelectItem value="en" lang="en">English</SelectItem>
+        <SelectItem value="fa-AF" lang="fa-AF">فارسی</SelectItem>
+        <SelectItem value="ps-AF" lang="ps-AF">پښتو</SelectItem>
+      </SelectContent>
+    </Select>
   );
 }
