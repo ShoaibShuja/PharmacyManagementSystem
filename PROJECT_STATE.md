@@ -1,8 +1,10 @@
 # Project State
 
-Last updated: August 4, 2026.
+Last updated: December 4, 2026.
 
 ## Current Phase
+
+Medicine form update: Admins and Pharmacists can add a category beside the category dropdown without leaving the medicine form.
 
 Phase 24 complete: cross-device reliability hardening for cached deployments, restricted browser storage, transient network failures, older JavaScript and CSS support, and application-level error recovery.
 
@@ -16,6 +18,7 @@ The core single-branch Pharmacy Management System MVP is feature-complete and re
 
 ## Completed Work
 
+- Dialogs stay open when clicking outside or pressing Escape; use their buttons to close them.
 - Role-based authentication and access for Admin, Pharmacist, and Cashier.
 - Medicine catalog, category management, batch-aware inventory, low-stock, and expiry warnings.
 - POS with FEFO allocation, atomic sale completion, receipts, and PDF output.
@@ -32,6 +35,7 @@ The core single-branch Pharmacy Management System MVP is feature-complete and re
 
 ## Recently Changed Files
 
+- `components/ui/dialog.tsx` and `components/ui/confirm-dialog.tsx` prevent accidental dismissal of dialogs.
 - `app/layout.tsx` detects stale or missing Next.js chunks and performs one controlled refresh.
 - `components/providers/theme-provider.tsx` tolerates unavailable browser storage.
 - `components/providers/query-provider.tsx` retries transient network failures and refetches after reconnection.
@@ -100,6 +104,10 @@ Current and maintained:
 - The application targets browsers supported by Next.js 16. Extremely old browsers and obsolete embedded webviews cannot be guaranteed; use a current Chrome, Edge, Firefox, or Safari release.
 
 ## Latest Test and Build Status
+
+Medicine form update: `npm run lint`, `npm run typecheck`, and `npm run build` passed on December 4, 2026. Manual category creation remains to be checked with a signed-in account.
+
+Passed on December 4, 2026: `npm run lint`, `npm run typecheck`, and `npm run build`.
 
 Passed on August 4, 2026:
 

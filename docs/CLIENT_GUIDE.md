@@ -21,6 +21,10 @@ open the **Dashboard** first.
 
 ## Daily Work
 
+Open windows stay open when you click outside them or press Escape. Use the X,
+Close, or Cancel button to dismiss one. Saving or confirming also closes the
+window when the action succeeds.
+
 ### Dashboard
 
 Use the Dashboard to check today's sales, active medicines, low stock, and
@@ -31,7 +35,9 @@ expiry warnings. Open an alert or list item to investigate it.
 1. Open **Medicines** and select **Add medicine**.
 2. Enter the brand name, generic name, category, barcode or SKU if used, price,
    and reorder level.
-3. Save. New medicines have zero stock until a delivery is received.
+3. If the category is missing, select the plus button beside **Category**, add
+   it, then select it from the category list. Your medicine details stay in place.
+4. Save. New medicines have zero stock until a delivery is received.
 
 Use search and filters to find medicines. Deactivate a medicine instead of
 deleting it. Cashiers can view medicine availability but cannot change it.
@@ -149,6 +155,8 @@ AI demand forecasting unless the product scope is formally changed.
 
 ## Change History
 
+- **Medicine form update:** categories can be added beside the category dropdown.
+- **Dialog update:** windows no longer close from outside clicks or Escape.
 - **Phases 0-9:** foundation, roles, catalog, inventory, dashboard, POS,
   suppliers, purchases, reports, search, and settings.
 - **Phases 10-13:** security hardening, deployment guidance, release review,
