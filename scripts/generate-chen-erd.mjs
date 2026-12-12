@@ -354,7 +354,7 @@ function addEdge(id, value, source, target, style, points = []) {
 }
 
 const titleStyle = "text;html=1;strokeColor=none;fillColor=none;fontSize=34;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;";
-addCell("title", "Darman Pharmacy Management System - Chen Style Entity Relationship Diagram", titleStyle, 720, 34, 2960, 60);
+addCell("title", "Pharmacy Management System - Chen Style Entity Relationship Diagram", titleStyle, 720, 34, 2960, 60);
 
 for (const band of bands) {
   addCell(
@@ -546,7 +546,7 @@ ${labelBox(relationship.toCard, toLabel.x, toLabel.y)}`;
 const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
   <rect width="100%" height="100%" fill="${colors.bg}"/>
-  ${text("Darman Pharmacy Management System - Chen Style Entity Relationship Diagram", width / 2, 72, 34, 800)}
+  ${text("Pharmacy Management System - Chen Style Entity Relationship Diagram", width / 2, 72, 34, 800)}
   ${bands.map(svgBand).join("\n")}
   ${relationships.map(svgRelationEdges).join("\n")}
   ${relationships.map(svgRelationship).join("\n")}

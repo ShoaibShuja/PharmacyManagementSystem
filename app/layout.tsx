@@ -28,10 +28,10 @@ addEventListener("unhandledrejection",function(event){if(isModuleFailure(event.r
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
   return {
-    applicationName: "Darman",
+    applicationName: "Pharmacy Management System",
     title: {
-      default: "Darman",
-      template: "%s | Darman",
+      default: "Pharmacy Management System",
+      template: "%s | Pharmacy Management System",
     },
     description: t("simplePharmacyInventorySalesPurchasingAndReporting"),
   };

@@ -15,8 +15,8 @@ import {
   getSettingsPageData,
   updatePharmacySettings,
 } from "@/lib/settings/api";
-import { editUser } from "@/lib/settings/user-actions";
-import type { EditUserValues } from "@/lib/settings/schema";
+import { createUser, editUser } from "@/lib/settings/user-actions";
+import type { CreateUserValues, EditUserValues } from "@/lib/settings/schema";
 import type { PharmacySettingsFormValues } from "@/lib/settings/schema";
 
 const queryKey = ["settings"] as const;
@@ -85,6 +85,15 @@ export function SettingsManagement({
     onError: async (error) => { await queryClient.invalidateQueries({ queryKey }); toast.error(getUserErrorMessage(t, error, t("accountCouldNotBeSaved"))); },
   });
 
+  const createUserMutation = useMutation({
+    mutationFn: async (values: CreateUserValues) => {
+      const result = await createUser(values);
+      if (result.error) throw new Error(result.error);
+    },
+    onSuccess: async () => { await queryClient.invalidateQueries({ queryKey }); toast.success(t("accountCreated")); },
+    onError: async (error) => { await queryClient.invalidateQueries({ queryKey }); toast.error(getUserErrorMessage(t, error, t("accountCouldNotBeCreated"))); },
+  });
+
   if (settingsQuery.isLoading) return <LoadingState />;
   if (settingsQuery.isError || !settingsQuery.data) {
     return (
@@ -122,7 +131,8 @@ export function SettingsManagement({
         <UserManagement
           users={settingsQuery.data.users}
           currentUserId={currentUserId}
-          isPending={roleMutation.isPending || userMutation.isPending}
+          isPending={roleMutation.isPending || userMutation.isPending || createUserMutation.isPending}
+          onCreate={(values) => createUserMutation.mutateAsync(values)}
           onEdit={(values) => userMutation.mutateAsync(values)}
           onRoleChange={async (userId, nextRole) => {
             await roleMutation.mutateAsync({ userId, role: nextRole });

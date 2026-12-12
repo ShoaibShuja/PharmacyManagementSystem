@@ -26,7 +26,7 @@ const outputDir = path.join(root, "docs", "final proposal");
 const assetDir = path.join(outputDir, "university-proposal-assets");
 const outputPath = path.join(
   outputDir,
-  "Darman_Pharmacy_Management_System_University_Monograph_Proposal.docx",
+  "Pharmacy_Management_System_University_Monograph_Proposal.docx",
 );
 
 const colors = {
@@ -221,13 +221,12 @@ async function diagramSection(title, source, caption, maxWidth, maxHeight) {
 
 await fs.mkdir(assetDir, { recursive: true });
 
-const logo = path.join(root, "public", "brand", "darman-logo.png");
 const dfd = await pngAsset(
-  "docs/new docs/darman-complete-data-flow-diagram.webp",
+  "docs/diagrams/darman-complete-data-flow-diagram.webp",
   "single-page-dfd",
 );
 const erd = await pngAsset(
-  "docs/new docs/darman-complete-entity-relationship-diagram.webp",
+  "docs/diagrams/darman-complete-entity-relationship-diagram.webp",
   "single-page-erd",
 );
 
@@ -296,8 +295,8 @@ const risks = [
 ];
 
 const document = new Document({
-  creator: "Darman Pharmacy Management System Project",
-  title: "Darman Pharmacy Management System - University Monograph Proposal",
+  creator: "Pharmacy Management System Project",
+  title: "Pharmacy Management System - University Monograph Proposal",
   description: "Professional university monograph proposal for a single-branch pharmacy management system.",
   styles: {
     default: {
@@ -309,11 +308,6 @@ const document = new Document({
   },
   sections: [
     section([
-      new Paragraph({
-        alignment: AlignmentType.CENTER,
-        spacing: { after: 50 },
-        children: [await imageRun(logo, 82, 82)],
-      }),
       p("University Monograph Proposal", {
         alignment: AlignmentType.CENTER,
         bold: true,
@@ -321,7 +315,7 @@ const document = new Document({
         color: colors.blue,
         after: 45,
       }),
-      p("Darman Pharmacy Management System", {
+      p("Pharmacy Management System", {
         alignment: AlignmentType.CENTER,
         bold: true,
         size: 32,
@@ -330,7 +324,7 @@ const document = new Document({
       }),
       h1("1. Introduction"),
       compactP("Community pharmacies manage medicines with different batches, costs, selling prices, suppliers, and expiry dates. When these activities are handled through notebooks, spreadsheets, or disconnected tools, the pharmacy can lose visibility over stock, expiry, purchases, and daily sales."),
-      compactP("Darman Pharmacy Management System is proposed as a real-life, single-branch pharmacy operations system. It focuses on practical pharmacy work: medicine catalog management, batch inventory, point-of-sale sales, suppliers, purchase orders, expiry warnings, low-stock alerts, reports, settings, and role-based access."),
+      compactP("Pharmacy Management System is proposed as a real-life, single-branch pharmacy operations system. It focuses on practical pharmacy work: medicine catalog management, batch inventory, point-of-sale sales, suppliers, purchase orders, expiry warnings, low-stock alerts, reports, settings, and role-based access."),
       h2("Problem Statement and Background"),
       compactP("Local pharmacy staff need a simple system that keeps stock accurate, prevents expired-stock mistakes, speeds up sales, preserves supplier and purchase history, and provides basic reports without requiring advanced technical knowledge."),
       compactP("The background of the project is the gap between daily pharmacy decisions and the quality of available information. A pharmacy owner or staff member needs to know which medicines are available, which batches should be sold first, which items are close to expiry, which items need reordering, and who performed each sensitive operation. If this information is delayed or inconsistent, the pharmacy can lose money, waste stock, or serve customers slowly."),
@@ -430,7 +424,7 @@ const document = new Document({
       bullet("Sensitive workflows such as sales completion, purchase receiving, and role changes are protected by database functions rather than direct browser writes."),
       bullet("The documentation includes beginner-facing operating guidance, deployment steps, manual QA coverage, and known production responsibilities."),
       h1("Conclusion"),
-      compactP("Darman Pharmacy Management System provides a practical and professional solution for single-branch pharmacy operations. It improves stock visibility, sales accuracy, purchasing control, expiry awareness, reporting, and staff access control while staying within the approved non-clinical project scope."),
+      compactP("Pharmacy Management System provides a practical and professional solution for single-branch pharmacy operations. It improves stock visibility, sales accuracy, purchasing control, expiry awareness, reporting, and staff access control while staying within the approved non-clinical project scope."),
       compactP("The proposal demonstrates the full path from problem analysis to logical design, physical design, implementation tools, budget, timeline, and risk control. It is suitable for university presentation because it addresses a real operational problem, applies professional engineering practices, and remains achievable within a focused academic project plan."),
     ]),
   ],

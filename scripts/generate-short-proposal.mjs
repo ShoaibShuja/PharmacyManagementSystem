@@ -24,7 +24,7 @@ const root = process.cwd();
 const outputDir = path.join(root, "docs", "final proposal");
 const outputPath = path.join(
   outputDir,
-  "Darman_Pharmacy_Management_System_Short_Proposal.docx",
+  "Pharmacy_Management_System_Short_Proposal.docx",
 );
 const assetDir = path.join(outputDir, "short-assets");
 
@@ -199,7 +199,6 @@ async function diagramPage(title, source, caption, maxWidth, maxHeight) {
 
 await fs.mkdir(assetDir, { recursive: true });
 
-const logo = path.join(root, "public", "brand", "darman-logo.png");
 const diagrams = {
   context: path.join(outputDir, "assets", "dfd-context.png"),
   level1: path.join(outputDir, "assets", "dfd-level-1.png"),
@@ -244,8 +243,8 @@ const timeline = [
 ];
 
 const document = new Document({
-  creator: "Darman Pharmacy Management System Project",
-  title: "Darman Pharmacy Management System - Short Monograph Proposal",
+  creator: "Pharmacy Management System Project",
+  title: "Pharmacy Management System - Short Monograph Proposal",
   description: "Short university monograph proposal for a single-branch pharmacy management system.",
   styles: {
     default: {
@@ -259,13 +258,8 @@ const document = new Document({
     section(
       [
         p("MONOGRAPH PROPOSAL ON", { alignment: AlignmentType.CENTER, bold: true, size: 28, after: 240 }),
-        p("Darman Pharmacy Management System", { alignment: AlignmentType.CENTER, bold: true, size: 34, color: colors.navy, after: 160 }),
-        p("سیستم مدیریت دواخانه درمان", { alignment: AlignmentType.CENTER, bold: true, size: 26, after: 280 }),
-        new Paragraph({
-          alignment: AlignmentType.CENTER,
-          spacing: { after: 240 },
-          children: [await imageRun(logo, 150, 150)],
-        }),
+        p("Pharmacy Management System", { alignment: AlignmentType.CENTER, bold: true, size: 34, color: colors.navy, after: 160 }),
+        p("سیستم مدیریت دواخانه", { alignment: AlignmentType.CENTER, bold: true, size: 26, after: 280 }),
         p("BY", { alignment: AlignmentType.CENTER, bold: true, size: 20, after: 100 }),
         p("Your Name", { alignment: AlignmentType.CENTER, bold: true, size: 22, after: 60 }),
         p("Reg No", { alignment: AlignmentType.CENTER, size: 18, after: 280 }),
@@ -277,7 +271,7 @@ const document = new Document({
     section(
       [
         p("MONOGRAPH PROPOSAL ON", { alignment: AlignmentType.CENTER, bold: true, size: 28, after: 200 }),
-        p("Darman Pharmacy Management System", { alignment: AlignmentType.CENTER, bold: true, size: 34, color: colors.navy, after: 280 }),
+        p("Pharmacy Management System", { alignment: AlignmentType.CENTER, bold: true, size: 34, color: colors.navy, after: 280 }),
         p("In partial fulfillment of the requirements for the award of the degree of (BSE)", { alignment: AlignmentType.CENTER, size: 18, after: 240 }),
         p("TO", { alignment: AlignmentType.CENTER, bold: true, size: 18, after: 80 }),
         p("RANA University", { alignment: AlignmentType.CENTER, bold: true, size: 24, after: 260 }),
@@ -305,7 +299,7 @@ const document = new Document({
         "11. References",
       ].map((item) => p(item, { alignment: AlignmentType.LEFT, bold: true, color: colors.navy, after: 35 })),
       h1("Executive Summary"),
-      p("Darman Pharmacy Management System is a secure single-branch pharmacy operations system for medicine catalog management, batch inventory, sales, suppliers, purchase orders, expiry warnings, reporting, settings, and role-based access."),
+      p("Pharmacy Management System is a secure single-branch pharmacy operations system for medicine catalog management, batch inventory, sales, suppliers, purchase orders, expiry warnings, reporting, settings, and role-based access."),
       p("The system replaces paper or spreadsheet-based work with a controlled web application. It supports Admin, Pharmacist, and Cashier roles, atomic FEFO sales, atomic purchase receiving, low-stock alerts, expiry tracking, receipts, and basic exports."),
     ]),
     section([
@@ -369,7 +363,7 @@ const document = new Document({
     ]),
     section([
       h1("10. Conclusion"),
-      p("Darman Pharmacy Management System delivers a focused and practical solution for single-branch pharmacy operations. It connects medicine records, batch inventory, sales, purchasing, expiry warnings, reports, and user permissions in a maintainable system suitable for a real academic software project and future production deployment."),
+      p("Pharmacy Management System delivers a focused and practical solution for single-branch pharmacy operations. It connects medicine records, batch inventory, sales, purchasing, expiry warnings, reports, and user permissions in a maintainable system suitable for a real academic software project and future production deployment."),
       h1("11. References"),
       ...[
         "PROJECT_STATE.md repository source of truth.",
@@ -383,7 +377,7 @@ const document = new Document({
     section([
       p("PROJECT PROPOSAL APPROVAL SHEET", { alignment: AlignmentType.CENTER, bold: true, size: 28, after: 300 }),
       p("The undersigned certify that they have read the following Project Proposal and are satisfied with the overall contents and idea, and recommend the proposal for university project approval.", { after: 280 }),
-      p("Project Title: Darman Pharmacy Management System", { bold: true, alignment: AlignmentType.LEFT, after: 180 }),
+      p("Project Title: Pharmacy Management System", { bold: true, alignment: AlignmentType.LEFT, after: 180 }),
       p("Student Name: [Student Full Name]", { alignment: AlignmentType.LEFT, after: 180 }),
       p("Registration Number: [Student ID]", { alignment: AlignmentType.LEFT, after: 260 }),
       p("Supervisor Name and Signature: ________________________________", { alignment: AlignmentType.LEFT, after: 260 }),

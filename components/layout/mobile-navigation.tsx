@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { AccountControls } from "@/components/layout/account-controls";
-import { BrandMark } from "@/components/layout/brand-mark";
 import { getNavigationItems } from "@/components/layout/navigation";
 import { Button } from "@/components/ui/button";
 import type { UserProfile } from "@/lib/auth/types";
@@ -49,8 +48,7 @@ export function MobileNavigation({
           <aside className="relative flex h-full w-[min(18rem,calc(100vw-2rem))] flex-col bg-card shadow-xl">
             <div className="flex h-16 items-center justify-between border-b px-4">
               <div className="flex items-center gap-3">
-                <BrandMark className="size-9" priority />
-                <span className="font-semibold">Darman</span>
+                <span className="text-sm font-semibold">{t("pharmacyManagement")}</span>
               </div>
               <Button
                 size="icon"

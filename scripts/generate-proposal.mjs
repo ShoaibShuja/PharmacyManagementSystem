@@ -49,14 +49,14 @@ const assetDir = path.join(
 const docxPath = path.join(
   outputDir,
   refinedMode
-    ? "Darman_Pharmacy_Management_System_Refined_Proposal.docx"
+    ? "Pharmacy_Management_System_Refined_Proposal.docx"
     : compactFinalMode
-      ? "Darman_Pharmacy_Management_System_Compact_Proposal.docx"
+      ? "Pharmacy_Management_System_Compact_Proposal.docx"
     : finalMode
       ? wordCompatibleMode
-        ? "Darman_Pharmacy_Management_System_Final_Proposal_Word_Compatible.docx"
-        : "Darman_Pharmacy_Management_System_Final_Proposal.docx"
-    : "Darman_Pharmacy_Management_System_Proposal.docx",
+        ? "Pharmacy_Management_System_Final_Proposal_Word_Compatible.docx"
+        : "Pharmacy_Management_System_Final_Proposal.docx"
+    : "Pharmacy_Management_System_Proposal.docx",
 );
 const htmlPath = path.join(
   outputDir,
@@ -190,7 +190,7 @@ const diagrams = [
 ];
 
 const proposal = {
-  title: "Darman Pharmacy Management System",
+  title: "Pharmacy Management System",
   subtitle: "Monograph Project Proposal",
   metadata: [
     ["University", "[University Name]"],
@@ -202,7 +202,7 @@ const proposal = {
     ["Submission Date", "[Month Year]"],
   ],
   executiveSummary: [
-    "Darman Pharmacy Management System is a secure, single-branch web application designed to improve the daily operation of a community pharmacy. The project addresses recurring operational problems such as inaccurate stock records, weak expiry monitoring, slow sales processing, fragmented supplier information, and limited reporting. It replaces paper-based or spreadsheet-based work with a unified system that is suitable for pharmacy owners and staff with limited technical experience.",
+    "Pharmacy Management System is a secure, single-branch web application designed to improve the daily operation of a community pharmacy. The project addresses recurring operational problems such as inaccurate stock records, weak expiry monitoring, slow sales processing, fragmented supplier information, and limited reporting. It replaces paper-based or spreadsheet-based work with a unified system that is suitable for pharmacy owners and staff with limited technical experience.",
     "The proposed solution covers medicine and category management, batch-based inventory, low-stock and expiry alerts, point-of-sale processing, supplier management, purchase orders, role-based access, operational reports, and CSV or PDF exports. Sales deduct inventory atomically using First Expire, First Out allocation. Purchase receiving creates inventory batches and stock adjustment records in one protected transaction. Administrative, pharmacist, and cashier roles provide clear separation of responsibility.",
     "The project is implemented with Next.js, TypeScript, Supabase PostgreSQL and Auth, Tailwind CSS, shadcn/ui, TanStack Query, React Hook Form, Zod, Recharts, and jsPDF. Row Level Security and database functions protect sensitive workflows. The release candidate has passed staging tests covering permissions, concurrent sales, rollback behavior, purchase receiving, reporting, exports, responsive layouts, and security headers. Production deployment remains dependent on applying the reviewed migrations, configuring production services, assigning backup ownership, and completing production smoke tests.",
     "The work is planned as a twelve-week academic software project. Development labor is treated as the student's academic contribution, while the estimated direct project cost is USD 230 for connectivity, electricity, a domain, printing, testing, and contingency. The result is a practical monograph project that demonstrates requirements analysis, database design, secure full-stack development, quality assurance, and deployment planning.",
@@ -262,7 +262,7 @@ const proposal = {
   },
   proposedSystem: {
     overview: [
-      "Darman is a responsive browser-based system for one pharmacy branch. It provides role-aware navigation and focused workflows for medicines, sales, suppliers, purchases, reports, settings, and dashboard analytics. The interface uses clear forms, searchable lists, confirmation dialogs, empty states, loading feedback, and actionable error messages.",
+      "The system is a responsive browser-based system for one pharmacy branch. It provides role-aware navigation and focused workflows for medicines, sales, suppliers, purchases, reports, settings, and dashboard analytics. The interface uses clear forms, searchable lists, confirmation dialogs, empty states, loading feedback, and actionable error messages.",
       "The database is the authoritative source for protected business operations. The browser requests a sale or purchase action, while PostgreSQL validates the user's role, checks the current records, locks affected data where required, calculates trusted values, and commits all related changes together.",
     ],
     scope: [
@@ -424,14 +424,14 @@ const proposal = {
     "The repository contains deployment, backup, recovery, rollback, QA, client guide, DFD, and ERD documentation.",
   ],
   conclusion: [
-    "Darman Pharmacy Management System is a focused response to the operational needs of a single community pharmacy. Its design connects medicine records, batch inventory, purchasing, sales, alerts, users, and reports in one controlled system. The scope remains practical by excluding clinical records, prescriptions, insurance, multi-branch management, accounting, and automation features that would weaken the clarity of the first release.",
+    "Pharmacy Management System is a focused response to the operational needs of a single community pharmacy. Its design connects medicine records, batch inventory, purchasing, sales, alerts, users, and reports in one controlled system. The scope remains practical by excluding clinical records, prescriptions, insurance, multi-branch management, accounting, and automation features that would weaken the clarity of the first release.",
     "The project demonstrates a complete academic and professional software process: problem analysis, scope control, logical modeling, relational database design, role-based security, transactional workflows, responsive interface design, testing, deployment planning, and user documentation. Staging evidence shows that the release candidate performs its critical workflows correctly. Completion of the stated production setup and backup tasks will prepare the system for controlled real-world use.",
   ],
   references: [
-    ["Darman project source of truth", "PROJECT_STATE.md, repository state dated June 23, 2026."],
-    ["Darman deployment guide", "docs/DEPLOYMENT.md."],
-    ["Darman client user manual", "docs/CLIENT_GUIDE.md."],
-    ["Darman staging QA results", "docs/STAGING_QA_RESULTS.md, June 19, 2026."],
+    ["Project source of truth", "PROJECT_STATE.md, repository state dated June 23, 2026."],
+    ["Deployment guide", "docs/DEPLOYMENT.md."],
+    ["Client user manual", "docs/CLIENT_GUIDE.md."],
+    ["Staging QA results", "docs/STAGING_QA_RESULTS.md, June 19, 2026."],
     ["Supabase documentation", "https://supabase.com/docs"],
     ["Next.js documentation", "https://nextjs.org/docs"],
     ["Vercel documentation", "https://vercel.com/docs"],
@@ -566,7 +566,6 @@ function buildHtml() {
 <body>
   <section class="cover page">
     <div class="eyebrow">Academic Software Project Proposal</div>
-    <img src="../../public/brand/darman-logo.png" alt="Darman logo">
     <h1>${proposal.title}</h1>
     <h2>${proposal.subtitle}</h2>
     ${tableHtml(["", ""], proposal.metadata, "meta")}
@@ -865,7 +864,7 @@ const header = new Header({
     new Paragraph({
       children: [
         new TextRun({
-          text: "DARMAN PHARMACY MANAGEMENT SYSTEM",
+          text: "PHARMACY MANAGEMENT SYSTEM",
           font: "Aptos",
           bold: true,
           color: colors.navy,
@@ -1023,11 +1022,6 @@ async function imageRun(filePath, maxWidth, maxHeight) {
 }
 
 async function buildDocx() {
-  const logo = await imageRun(
-    path.join(root, "public", "brand", "darman-logo.png"),
-    180,
-    180,
-  );
 
   const coverMeta = new Table({
     width: { size: 82, type: WidthType.PERCENTAGE },
@@ -1067,11 +1061,6 @@ async function buildDocx() {
   const docSections = [
     commonSection(
       [
-        new Paragraph({
-          alignment: AlignmentType.CENTER,
-          spacing: { before: 360, after: 320 },
-          children: [logo],
-        }),
         new Paragraph({
           alignment: AlignmentType.CENTER,
           spacing: { after: 140 },
@@ -1376,7 +1365,7 @@ async function buildDocx() {
   }
 
   const document = new Document({
-    creator: "Darman Pharmacy Management System Project",
+    creator: "Pharmacy Management System Project",
     title: `${proposal.title} - ${proposal.subtitle}`,
     description:
       "Academic monograph proposal for a single-branch pharmacy management system.",
@@ -1587,19 +1576,9 @@ async function compactDiagramSection(title, items) {
 }
 
 async function buildCompactDocx() {
-  const logo = await imageRun(
-    path.join(root, "public", "brand", "darman-logo.png"),
-    74,
-    74,
-  );
 
   const sections = [
     compactSection([
-      new Paragraph({
-        alignment: AlignmentType.CENTER,
-        spacing: { after: 40 },
-        children: [logo],
-      }),
       compactParagraph("ACADEMIC SOFTWARE PROJECT PROPOSAL", {
         alignment: AlignmentType.CENTER,
         bold: true,
@@ -1607,7 +1586,7 @@ async function buildCompactDocx() {
         size: 14,
         after: 20,
       }),
-      compactParagraph("Darman Pharmacy Management System", {
+      compactParagraph("Pharmacy Management System", {
         alignment: AlignmentType.CENTER,
         bold: true,
         color: colors.navy,
@@ -1623,7 +1602,7 @@ async function buildCompactDocx() {
       compactTable(["Field", "Value"], proposal.metadata, [28, 72]),
       compactHeading("Executive Summary"),
       compactParagraph(
-        "Darman Pharmacy Management System is a secure, single-branch web application for pharmacy stock, sales, suppliers, purchasing, expiry control, reports, settings, and role-based access. It replaces scattered manual records with a simple operational system suitable for Admin, Pharmacist, and Cashier users.",
+        "Pharmacy Management System is a secure, single-branch web application for pharmacy stock, sales, suppliers, purchasing, expiry control, reports, settings, and role-based access. It replaces scattered manual records with a simple operational system suitable for Admin, Pharmacist, and Cashier users.",
       ),
       compactParagraph(
         "The release candidate uses Next.js, TypeScript, Supabase PostgreSQL/Auth/RLS, Tailwind CSS, shadcn/ui, TanStack Query, React Hook Form, Zod, Recharts, and jsPDF. The project budget is USD 230 direct student cost across a twelve-week academic roadmap.",
@@ -1709,7 +1688,7 @@ async function buildCompactDocx() {
     compactSection([
       compactHeading("10. Conclusion"),
       compactParagraph(
-        "Darman Pharmacy Management System delivers a practical, secure, and maintainable pharmacy operations MVP for a real academic software project. It addresses the core business problems of stock control, sales accuracy, purchasing, expiry warnings, reporting, and staff permissions while keeping excluded clinical and enterprise features outside scope.",
+        "Pharmacy Management System delivers a practical, secure, and maintainable pharmacy operations MVP for a real academic software project. It addresses the core business problems of stock control, sales accuracy, purchasing, expiry warnings, reporting, and staff permissions while keeping excluded clinical and enterprise features outside scope.",
       ),
       compactHeading("11. References"),
       ...proposal.references.map(([name, value]) =>
@@ -1719,8 +1698,8 @@ async function buildCompactDocx() {
   ];
 
   const document = new Document({
-    creator: "Darman Pharmacy Management System Project",
-    title: "Darman Pharmacy Management System - Compact Monograph Proposal",
+    creator: "Pharmacy Management System Project",
+    title: "Pharmacy Management System - Compact Monograph Proposal",
     description: "Compact academic proposal for a single-branch pharmacy management system.",
     styles: {
       default: {

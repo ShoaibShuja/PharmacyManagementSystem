@@ -33,7 +33,7 @@ import {
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { editUserSchema, type EditUserValues } from "@/lib/settings/schema";
+import { createUserSchema, editUserSchema, type CreateUserValues, type EditUserValues } from "@/lib/settings/schema";
 import type { AppRole } from "@/lib/auth/types";
 import type { ManagedUser } from "@/lib/settings/types";
 
@@ -48,14 +48,17 @@ export function UserManagement({
   isPending,
   onRoleChange,
   onEdit,
+  onCreate,
 }: {
   users: ManagedUser[];
   currentUserId: string;
   isPending: boolean;
   onRoleChange: (userId: string, role: AppRole) => Promise<void>;
   onEdit: (values: EditUserValues) => Promise<void>;
+  onCreate: (values: CreateUserValues) => Promise<void>;
 }) {
   const t = useTranslations();
+  const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<ManagedUser | null>(null);
   const [pendingChange, setPendingChange] =
     useState<PendingRoleChange | null>(null);
@@ -71,16 +74,17 @@ export function UserManagement({
   return (
     <>
       <Card>
-        <div className="flex items-start gap-3 border-b px-5 py-4">
+        <div className="flex flex-wrap items-start gap-3 border-b px-5 py-4">
           <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
             <UsersRound className="size-5" />
           </div>
           <div>
             <h2 className="font-semibold">{t("usersAndRoles")}</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              {t("reviewStaffAccountsCreatedInSupabaseAuthentication")}
+              {t("manageStaffAccounts")}
             </p>
           </div>
+          <Button className="ms-auto" onClick={() => setCreating(true)}>{t("createAccount")}</Button>
         </div>
         <CardContent className="p-0">
           <div className="grid grid-cols-3 gap-2 border-b p-4">
@@ -94,7 +98,7 @@ export function UserManagement({
               <UserRoundCog className="mx-auto size-8 text-muted-foreground" />
               <p className="mt-3 font-medium">{t("noStaffProfilesFound")}</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                {t("createUsersInSupabaseAuthenticationTheirProfiles")}
+                {t("addStaffToGetStarted")}
               </p>
             </div>
           ) : (
@@ -176,6 +180,7 @@ export function UserManagement({
         </CardContent>
       </Card>
 
+      {creating && <CreateUserDialog isPending={isPending} onClose={() => setCreating(false)} onCreate={onCreate} />}
       {editing && <EditUserDialog user={editing} currentUserId={currentUserId} isPending={isPending} onClose={() => setEditing(null)} onEdit={onEdit} />}
 
       <Dialog
@@ -303,6 +308,33 @@ function EditUserDialog({ user, currentUserId, isPending, onClose, onEdit }: {
         <div className="space-y-2"><Label htmlFor="edit-user-status">{t("status")}</Label><Select value={values.is_active ? "active" : "inactive"} disabled={user.id === currentUserId} onValueChange={(value) => setValues({ ...values, is_active: value === "active" })}><SelectTrigger id="edit-user-status"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">{t("active")}</SelectItem><SelectItem value="inactive">{t("inactive")}</SelectItem></SelectContent></Select>{user.id === currentUserId && <p className="text-xs text-muted-foreground">{t("youCannotDeactivateYourOwnAccount")}</p>}</div>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <DialogFooter><Button type="button" variant="outline" disabled={isPending} onClick={onClose}>{t("cancel")}</Button><Button type="submit" disabled={isPending}>{isPending ? t("saving") : t("saveChanges")}</Button></DialogFooter>
+      </form>
+    </DialogContent>
+  </Dialog>;
+}
+
+function CreateUserDialog({ isPending, onClose, onCreate }: {
+  isPending: boolean; onClose: () => void; onCreate: (values: CreateUserValues) => Promise<void>;
+}) {
+  const t = useTranslations();
+  const [values, setValues] = useState<CreateUserValues>({ full_name: "", email: "", password: "", role: "cashier" });
+  const [error, setError] = useState("");
+  return <Dialog open onOpenChange={(open) => { if (!open && !isPending) onClose(); }}>
+    <DialogContent>
+      <DialogHeader><DialogTitle>{t("createAccount")}</DialogTitle><DialogDescription>{t("createStaffDescription")}</DialogDescription></DialogHeader>
+      <form className="space-y-4" onSubmit={async (event) => {
+        event.preventDefault();
+        const result = createUserSchema.safeParse(values);
+        if (!result.success) { setError(getValidationMessage(t, result.error.issues[0]?.message)); return; }
+        setError("");
+        try { await onCreate(result.data); onClose(); } catch { /* Parent displays the error. */ }
+      }}>
+        <div className="space-y-2"><Label htmlFor="create-user-name">{t("fullName")}</Label><Input id="create-user-name" value={values.full_name} onChange={(event) => setValues({ ...values, full_name: event.target.value })} maxLength={120} required /></div>
+        <div className="space-y-2"><Label htmlFor="create-user-email">{t("email")}</Label><Input id="create-user-email" type="email" value={values.email} onChange={(event) => setValues({ ...values, email: event.target.value })} maxLength={254} required /></div>
+        <div className="space-y-2"><Label htmlFor="create-user-password">{t("password")}</Label><Input id="create-user-password" type="password" autoComplete="new-password" minLength={8} value={values.password} onChange={(event) => setValues({ ...values, password: event.target.value })} required /></div>
+        <div className="space-y-2"><Label htmlFor="create-user-role">{t("role")}</Label><Select value={values.role} onValueChange={(role: AppRole) => setValues({ ...values, role })}><SelectTrigger id="create-user-role"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="admin">{t("admin")}</SelectItem><SelectItem value="pharmacist">{t("pharmacist")}</SelectItem><SelectItem value="cashier">{t("cashier")}</SelectItem></SelectContent></Select></div>
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        <DialogFooter><Button type="button" variant="outline" disabled={isPending} onClick={onClose}>{t("cancel")}</Button><Button type="submit" disabled={isPending}>{isPending ? t("creatingAccount") : t("createAccount")}</Button></DialogFooter>
       </form>
     </DialogContent>
   </Dialog>;

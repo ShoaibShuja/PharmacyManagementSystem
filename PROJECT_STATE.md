@@ -1,15 +1,21 @@
 # Project State
 
-Last updated: December 5, 2026.
+Last updated: December 10, 2026.
 
 ## Current Phase
+
+Account creation verification: `npm run typecheck`, `npm run lint`, `npm run build`, `npm run test:i18n`, and `node tests/edit-user-schema.cjs` passed. Live Supabase account creation and role authorization still require manual testing. No new migration is required.
+
+Historical proposals: renamed the Word and PDF files, removed the old pharmacy logo, and updated proposal generators and embedded diagram titles. The university emblem was retained.
+
+Branding update: the app now displays Pharmacy Management System and no longer displays the former logo or serves branded app icons. Demo seed settings use a generic pharmacy name. Existing saved pharmacy settings are unchanged.
 
 Header search update: the search button is narrower and uses a shorter label in all supported languages.
 
 Language selector appearance update: the sign-in, recovery, and signed-in
 headers use the shared dropdown style with a language icon.
 
-Darman supports English, Afghan Farsi (Dari), and Pashto through next-intl. Staff can switch languages on sign-in, recovery, and signed-in screens. The browser remembers the selection. Dari and Pashto use right-to-left layouts. Dates keep the Gregorian calendar, and displayed times use Kabul time.
+The system supports English, Afghan Farsi (Dari), and Pashto through next-intl. Staff can switch languages on sign-in, recovery, and signed-in screens. The browser remembers the selection. Dari and Pashto use right-to-left layouts. Dates keep the Gregorian calendar, and displayed times use Kabul time.
 
 Settings layout update: removed an empty desktop users table column and constrained the action column so the Edit button sits at the right edge.
 
@@ -19,7 +25,7 @@ Password recovery: users can request a recovery email and set a new password. Ad
 
 Staff account editing: Admins can edit name, email, password, and active status, and change roles. Apply `202612040003_edit_staff_accounts.sql` and configure the server-only service-role key for email and password changes. Admins cannot deactivate themselves.
 
-Staff account creation is not present in the current code; create accounts in Supabase Authentication.
+Staff account creation: active Admins can create accounts in Settings with a name, email, password, and role. This requires the server-only service-role key and the existing profile trigger and role-change migration.
 
 Sale attribution update: sales history and sales reports show and search the recorded seller; CSV and PDF sales exports include the seller. Apply migration `202612040002_sale_sellers.sql` before deployment.
 
@@ -49,7 +55,7 @@ The core single-branch Pharmacy Management System MVP is feature-complete and re
 - Supplier management, purchase orders, and atomic delivery receiving.
 - Dashboard, reports, CSV/PDF export, global search, filtering, and pagination.
 - Pharmacy settings and protected Admin user-role management.
-- Responsive app shell, Darman branding, persistent light/dark mode, and cashier-first navigation.
+- Responsive app shell, persistent light/dark mode, and cashier-first navigation.
 - Automatic one-time recovery when a device has stale Next.js assets after deployment.
 - Safe theme behavior when browser storage is blocked or unavailable.
 - Selective retry and reconnect recovery for transient client data-loading failures.
@@ -134,6 +140,8 @@ Current and maintained:
 - The application targets browsers supported by Next.js 16. Extremely old browsers and obsolete embedded webviews cannot be guaranteed; use a current Chrome, Edge, Firefox, or Safari release.
 
 ## Latest Test and Build Status
+
+Branding update: lint, typecheck, localization tests, and production build passed on December 10, 2026; visual checks remain pending. Historical proposal documents, previews, and generators now use the generic name and omit the former pharmacy logo; document render verification is pending because LibreOffice is unavailable.
 
 Header search update: lint, typecheck, localization tests, and production build passed on December 5, 2026. Signed-in visual verification is pending.
 

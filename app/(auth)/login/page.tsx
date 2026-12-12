@@ -2,7 +2,6 @@ import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/auth/login-form";
-import { BrandMark } from "@/components/layout/brand-mark";
 import { Card, CardContent } from "@/components/ui/card";
 import { getRoleLandingPath } from "@/lib/auth/landing";
 import { getCurrentAuthContext } from "@/lib/auth/server";
@@ -25,9 +24,8 @@ export default async function LoginPage() {
       <Card className="w-full max-w-md">
         <CardContent className="p-6 sm:p-8">
           <div className="flex items-center gap-3">
-            <BrandMark className="size-12" priority />
             <div>
-              <h1 className="text-xl font-semibold">Darman</h1>
+              <h1 className="text-xl font-semibold">{t("pharmacyManagement")}</h1>
               <p className="text-sm text-muted-foreground">
                 {t("signInToYourPharmacyWorkspace")}
               </p>

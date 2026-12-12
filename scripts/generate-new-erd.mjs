@@ -540,7 +540,7 @@ function renderSvg(page) {
   const parts = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${page.width}" height="${page.height}" viewBox="0 0 ${page.width} ${page.height}">`,
     `<rect width="${page.width}" height="${page.height}" fill="${colors.bg}"/>`,
-    text("Darman Pharmacy Management System", 70, 58, 20, 800, colors.muted),
+    text("Pharmacy Management System", 70, 58, 20, 800, colors.muted),
     text(page.title, 70, 96, 30, 800),
     text(page.subtitle, 70, 126, 16, 500, colors.muted),
     text("New complete ERD", page.width - 70, 70, 14, 700, colors.muted, "end"),

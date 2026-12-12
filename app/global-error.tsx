@@ -7,7 +7,7 @@ import { getDirection, localeCookie, resolveLocale } from "@/i18n/locale";
 import "./globals.css";
 
 const fallback = {
-  darmanCouldNotFinishLoading: "Darman could not finish loading",
+  darmanCouldNotFinishLoading: "Pharmacy Management System could not finish loading",
   checkYourConnectionThenTryAgainIf:
     "Check your connection, then try again. If the app was just updated, reloading will fetch the latest version.",
   tryAgain: "Try again",

@@ -2,7 +2,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2600" height="1380" viewBox="0 0 2600 1380">
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker><marker id="arrowStart" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 10 0 L 0 5 L 10 10 z" fill="#475569"/></marker></defs>
 <rect width="100%" height="100%" fill="#ffffff"/>
-<text x="1300" y="70" text-anchor="middle" font-family="Arial, sans-serif" font-size="30" font-weight="800" fill="#0f172a">Darman Pharmacy Management System - Complete Data Flow Diagram</text>
+<text x="1300" y="70" text-anchor="middle" font-family="Arial, sans-serif" font-size="30" font-weight="800" fill="#0f172a">Pharmacy Management System - Complete Data Flow Diagram</text>
 <text x="1300" y="106" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="800" fill="#334155">External Entities</text>
 <text x="1300" y="338" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="800" fill="#334155">Named Processes</text>
 <text x="1300" y="668" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="800" fill="#334155">Data Stores</text>

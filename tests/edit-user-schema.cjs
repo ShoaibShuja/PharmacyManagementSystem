@@ -16,3 +16,11 @@ for (const invalid of [{ full_name: " " }, { email: "bad" }, { password: "short"
   assert.equal(schema.safeParse({ ...valid, ...invalid }).success, false);
 }
 console.log("Account validation checks passed.");
+
+const createSchema = testModule.exports.createUserSchema;
+const newUser = { full_name: " Staff ", email: "staff@example.com", password: "password123", role: "cashier" };
+assert.equal(createSchema.parse(newUser).full_name, "Staff");
+for (const invalid of [{ full_name: " " }, { email: "bad" }, { password: "" }, { password: "short" }, { role: "owner" }]) {
+  assert.equal(createSchema.safeParse({ ...newUser, ...invalid }).success, false);
+}
+console.log("New account validation checks passed.");

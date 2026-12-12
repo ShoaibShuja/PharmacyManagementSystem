@@ -39,3 +39,9 @@ export const editUserSchema = z.object({
   is_active: z.boolean(),
 });
 export type EditUserValues = z.infer<typeof editUserSchema>;
+
+export const createUserSchema = editUserSchema.pick({ full_name: true, email: true }).extend({
+  password: z.string().min(8, "message:passwordMustBeAtLeast8Characters"),
+  role: userRoleSchema.shape.role,
+});
+export type CreateUserValues = z.infer<typeof createUserSchema>;

@@ -1,4 +1,4 @@
--- Darman demo reset and seed
+-- Pharmacy Management System demo reset and seed
 -- Run this entire file in Supabase SQL Editor. It removes pharmacy business
 -- data but deliberately preserves auth.users and public.profiles, including roles.
 -- This is destructive for catalog, stock, sales, purchases, and settings data.
@@ -30,9 +30,9 @@ insert into public.app_settings (
   tax_rate, expiry_alert_days, default_reorder_threshold, receipt_footer, updated_by
 )
 select
-  true, 'Darman Pharmacy', '+93 700 123 456', 'hello@darman.example',
+  true, 'Pharmacy', '+93 700 123 456', 'hello@pharmacy.example',
   'Kabul, Afghanistan', 'AFN', 0, 90, 12,
-  'Thank you for choosing Darman Pharmacy.', id
+  'Thank you for choosing Pharmacy.', id
 from public.profiles
 where is_active
 order by case role when 'admin' then 0 when 'pharmacist' then 1 else 2 end, created_at

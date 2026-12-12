@@ -4,7 +4,6 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AccountControls } from "@/components/layout/account-controls";
-import { BrandMark } from "@/components/layout/brand-mark";
 import { getNavigationItems } from "@/components/layout/navigation";
 import type { UserProfile } from "@/lib/auth/types";
 import { cn } from "@/lib/utils";
@@ -25,11 +24,7 @@ export function Sidebar({
   return (
     <aside className="fixed inset-y-0 start-0 hidden w-64 flex-col border-e bg-card lg:flex">
       <div className="flex h-16 items-center gap-3 border-b px-6">
-        <BrandMark className="size-9" priority />
-        <div>
-          <p className="text-sm font-semibold">Darman</p>
-          <p className="text-xs text-muted-foreground">{t("pharmacyManagement")}</p>
-        </div>
+        <p className="text-sm font-semibold">{t("pharmacyManagement")}</p>
       </div>
       <nav className="flex-1 space-y-1 overflow-y-auto p-4" aria-label={t("primaryNavigation")}>
         {navigationItems.map((item) => {

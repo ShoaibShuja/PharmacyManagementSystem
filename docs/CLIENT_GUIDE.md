@@ -1,8 +1,10 @@
-# Darman Pharmacy Management System: Client Guide
+# Pharmacy Management System: Client Guide
+
+The app is called Pharmacy Management System. Your pharmacy name on receipts is managed in Settings; existing saved names are not changed by an app update.
 
 ## What This System Does
 
-Darman helps one pharmacy manage medicines, stock, suppliers, purchase orders,
+The system helps one pharmacy manage medicines, stock, suppliers, purchase orders,
 sales, expiry warnings, low-stock warnings, and basic reports. It does not
 manage prescriptions, patient records, insurance, accounting, loyalty points,
 or multiple branches.
@@ -124,7 +126,7 @@ lists.
 Only Admins can edit pharmacy name, address, phone, currency, receipt message,
 and expiry-alert period. Pharmacists can view these settings. Admins can edit staff accounts and change another staff member's role; they cannot change their own role or deactivate themselves.
 
-Create staff accounts in Supabase Authentication. To edit an account, open **Settings**, select **Edit** beside the user, update the name, email, status, or enter a new password, and save. Leave the password blank to keep it unchanged. Use the role selector to change another user's role. Inactive staff cannot access pharmacy data; reactivating them restores access. Share new passwords securely. Email and password changes require the server-only service-role key.
+To create a staff account, open **Settings**, select **Create account**, enter the name, email, and a password of at least eight characters, choose a role, and save. Share the password securely. The new account can sign in immediately. To edit an account, open **Settings**, select **Edit** beside the user, update the name, email, status, or enter a new password, and save. Leave the password blank to keep it unchanged. Use the role selector to change another user's role. Inactive staff cannot access pharmacy data; reactivating them restores access. Share new passwords securely. Email and password changes require the server-only service-role key.
 
 ## File Uploads
 
@@ -147,7 +149,7 @@ The technical owner should follow `docs/DEPLOYMENT.md`. The live site needs:
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or the legacy anon key, not both)
-- `SUPABASE_SERVICE_ROLE_KEY`, a secret server-only key needed to change staff email addresses and passwords
+- `SUPABASE_SERVICE_ROLE_KEY`, a secret server-only key needed to create staff accounts and change staff email addresses and passwords
 
 In Supabase Authentication URL Configuration, add the site address followed by `/auth/callback` to the allowed redirect URLs for each environment. Configure working email delivery and test a recovery email. The recovery email template must use the standard confirmation URL.
 
@@ -167,9 +169,9 @@ Keep the service-role key secret: configure it only as a server environment vari
 | A report is empty | Check its dates, filters, and your role permissions. |
 | PDF or CSV does not download | Allow downloads or pop-ups in the browser and try again. |
 | Permission denied | Do not disable security settings. Ask an Admin to check the active role. |
-| Page not found after an update | Return to Darman from the message shown. The app now refreshes stale update files automatically. |
+| Page not found after an update | Return to Pharmacy Management System from the message shown. The app now refreshes stale update files automatically. |
 | Failed to load or network error | Check the connection and select **Try again**. The app retries temporary failures and refreshes data after reconnection. |
-| Error happens on only one device | Update that device's browser, close old Darman tabs, and reopen the live URL. Avoid obsolete in-app browsers or webviews. |
+| Error happens on only one device | Update that device's browser, close old app tabs, and reopen the live URL. Avoid obsolete in-app browsers or webviews. |
 
 ## Ask a Developer Before Changing
 
@@ -198,6 +200,8 @@ AI demand forecasting unless the product scope is formally changed.
 
 - **Password recovery:** staff can request an email link and choose a new password.
 
+- **Staff account creation:** Admins can create staff accounts in Settings.
+
 - **Staff account update:** Admins can edit staff details and activate or deactivate accounts.
 
 - **Sale attribution update:** sales history, sales reports, and sales exports show who completed each sale.
@@ -210,10 +214,16 @@ AI demand forecasting unless the product scope is formally changed.
   suppliers, purchases, reports, search, and settings.
 - **Phases 10-13:** security hardening, deployment guidance, release review,
   and staging acceptance.
-- **Phases 14-23:** diagrams and proposal documents, Darman branding,
+- **Phases 14-23:** diagrams and proposal documents, application branding,
   cashier-first sales, demo data, dashboard refinement, dark mode, and sidebar
   account controls.
 - **Phase 24:** improved cross-device reliability with stale-update recovery,
   safer private-browser behavior, temporary network retries, compatible list
   sorting, older-browser color fallbacks, and clearer error and page-not-found
   recovery screens.
+
+## Branding Update (December 2026)
+
+The app name is Pharmacy Management System, and the former logo has been removed from the app. Update your pharmacy name in Settings if your saved name needs changing.
+
+Historical proposal files now use the Pharmacy Management System name. The university emblem is retained.

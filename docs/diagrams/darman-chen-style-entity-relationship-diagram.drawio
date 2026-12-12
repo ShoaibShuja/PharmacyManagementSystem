@@ -5,7 +5,7 @@
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <mxCell id="title" value="Darman Pharmacy Management System - Chen Style Entity Relationship Diagram" style="text;html=1;strokeColor=none;fillColor=none;fontSize=34;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="720" y="34" width="2960" height="60" as="geometry"/></mxCell>
+        <mxCell id="title" value="Pharmacy Management System - Chen Style Entity Relationship Diagram" style="text;html=1;strokeColor=none;fillColor=none;fontSize=34;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="720" y="34" width="2960" height="60" as="geometry"/></mxCell>
         <mxCell id="band_access_and_settings" value="Access and Settings" style="rounded=1;whiteSpace=wrap;html=1;fontSize=16;fontStyle=1;align=left;verticalAlign=top;spacingLeft=18;spacingTop=12;fillColor=#f8fafc;strokeColor=#e2e8f0;strokeWidth=1;" vertex="1" parent="1"><mxGeometry x="110" y="120" width="520" height="1960" as="geometry"/></mxCell>
         <mxCell id="band_catalog" value="Catalog" style="rounded=1;whiteSpace=wrap;html=1;fontSize=16;fontStyle=1;align=left;verticalAlign=top;spacingLeft=18;spacingTop=12;fillColor=#f8fafc;strokeColor=#e2e8f0;strokeWidth=1;" vertex="1" parent="1"><mxGeometry x="690" y="120" width="890" height="1960" as="geometry"/></mxCell>
         <mxCell id="band_inventory" value="Inventory" style="rounded=1;whiteSpace=wrap;html=1;fontSize=16;fontStyle=1;align=left;verticalAlign=top;spacingLeft=18;spacingTop=12;fillColor=#f8fafc;strokeColor=#e2e8f0;strokeWidth=1;" vertex="1" parent="1"><mxGeometry x="1640" y="120" width="920" height="1960" as="geometry"/></mxCell>
